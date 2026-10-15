@@ -1,0 +1,9 @@
+<tyro-ui-login
+  appName="Useritium Dashboard"
+  forgotLink="/forgot-password"
+  registerLink="/register"
+  [loading]="auth.loading()"
+  [error]="auth.error()"
+  [notice]="auth.notice()"
+  (submitted)="onSubmit($event)">
+</tyro-ui-login>

@@ -1,0 +1,11 @@
+/* Dashboard page background */
+body { background: var(--dash-bg); }
+
+/* Vérification de la session au chargement */
+.dash-boot {
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dash-bg);
+}

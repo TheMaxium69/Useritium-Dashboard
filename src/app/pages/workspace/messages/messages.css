@@ -1,0 +1,130 @@
+.page-heading {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--dash-text);
+  margin-bottom: 1.5rem;
+}
+
+.inbox-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.inbox-count { font-size: 13px; color: var(--dash-text-2); }
+.inbox-unread {
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--dash-accent);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.messages-list { display: flex; flex-direction: column; gap: 10px; }
+
+.message-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.message-row.unread { border-left: 3px solid var(--dash-accent); }
+
+.message-from-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.message-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(5,51,200,0.15);
+  color: var(--dash-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.message-from {
+  font-size: 10px;
+  color: var(--dash-text-2);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 64px;
+}
+
+.message-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.message-subject {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dash-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-preview {
+  font-size: 13px;
+  color: var(--dash-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.message-date { font-size: 11px; color: var(--dash-text-muted); }
+
+.message-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dash-accent);
+}
+
+.btn-outline {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--dash-border);
+  background: none;
+  color: var(--dash-text-2);
+  transition: background 0.15s;
+}
+
+.btn-outline:hover { background: var(--dash-border); }
+.btn-sm { height: 32px; font-size: 12px; padding: 0 12px; }

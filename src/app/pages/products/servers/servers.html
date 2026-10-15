@@ -1,0 +1,36 @@
+<p class="dash-title">Produits</p>
+<h1 class="page-heading">Mes Serveurs</h1>
+
+<div class="servers-grid">
+  @for (server of servers; track server.id) {
+    <div class="server-card dash-card">
+      <div class="server-header">
+        <div class="server-status-wrap">
+          <span class="status-dot" [class]="server.status"></span>
+          <span class="server-status-label" [class]="server.status">{{ statusLabel(server.status) }}</span>
+        </div>
+        <span class="server-type-badge">{{ server.type }}</span>
+      </div>
+      <h3 class="server-name">{{ server.type }} n°{{ server.numero }}</h3>
+      <p class="server-ip"><i class="ri-global-line"></i> {{ server.ip }}</p>
+      <div class="server-specs">
+        <div class="spec-item">
+          <i class="ri-cpu-line"></i>
+          <span>{{ server.cpu }}</span>
+        </div>
+        <div class="spec-item">
+          <i class="ri-ram-line"></i>
+          <span>{{ server.ram }}</span>
+        </div>
+        <div class="spec-item">
+          <i class="ri-hard-drive-2-line"></i>
+          <span>{{ server.os }}</span>
+        </div>
+        <div class="spec-item">
+          <i class="ri-map-pin-line"></i>
+          <span>{{ server.location }}</span>
+        </div>
+      </div>
+    </div>
+  }
+</div>

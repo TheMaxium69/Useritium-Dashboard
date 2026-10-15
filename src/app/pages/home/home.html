@@ -1,0 +1,59 @@
+<!-- User greeting card -->
+<div class="home-greeting dash-card" routerLink="/account">
+  <img [src]="avatarUrl" [alt]="user.displayname" class="greeting-avatar">
+  <div class="greeting-info">
+    <h2 class="greeting-name">Bonjour, {{ user.displayname || user.username }}</h2>
+    <p class="greeting-email">{{ user.email }}</p>
+    <span class="greeting-since">Membre depuis {{ user.memberSince }}</span>
+  </div>
+  <i class="ri-arrow-right-s-line greeting-arrow"></i>
+</div>
+
+<!-- Quick shortcuts -->
+<h3 class="dash-section-title" style="margin-top: 2rem">Raccourcis</h3>
+<div class="shortcuts-grid">
+  <a routerLink="/services/tyroserv" class="shortcut-card dash-card">
+    <img src="assets/tyrolium-ui/projects/TyroServ.png" alt="TyroServ" class="shortcut-img">
+    <span class="shortcut-label">TyroServ</span>
+  </a>
+  <a routerLink="/products/prestations" class="shortcut-card dash-card">
+    <i class="ri-hand-coin-line shortcut-icon"></i>
+    <span class="shortcut-label">Prestations</span>
+    <span class="shortcut-count">{{ prestations.length }}</span>
+  </a>
+  <a routerLink="/products/servers" class="shortcut-card dash-card">
+    <i class="ri-server-line shortcut-icon"></i>
+    <span class="shortcut-label">Serveurs</span>
+    <span class="shortcut-count">{{ servers.length }}</span>
+  </a>
+  <a routerLink="/workspace/messages" class="shortcut-card dash-card">
+    <i class="ri-mail-line shortcut-icon"></i>
+    <span class="shortcut-label">Messages</span>
+    <span class="shortcut-count badge">2</span>
+  </a>
+</div>
+
+<!-- Products overview -->
+@if (hasProducts) {
+  <h3 class="dash-section-title">Vos produits</h3>
+
+  @for (presta of prestations; track presta.id) {
+    <a class="product-row dash-card" routerLink="/products/prestations">
+      <span class="status-dot" [style.background]="presta.progresseColor"></span>
+      <span class="product-title" [style.color]="presta.progresseColor">{{ presta.title }}</span>
+      <span class="product-sub">{{ presta.subTitle }}</span>
+      <span class="product-type">Prestation</span>
+      <i class="ri-arrow-right-s-line product-arrow"></i>
+    </a>
+  }
+
+  @for (server of servers; track server.id) {
+    <a class="product-row dash-card" routerLink="/products/servers">
+      <span class="status-dot" [style.background]="server.progresseColor"></span>
+      <span class="product-title" [style.color]="server.progresseColor">{{ server.type }} n°{{ server.numero }}</span>
+      <span class="product-sub">{{ server.ip }}</span>
+      <span class="product-type">Serveur</span>
+      <i class="ri-arrow-right-s-line product-arrow"></i>
+    </a>
+  }
+}

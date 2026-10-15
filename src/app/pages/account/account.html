@@ -1,0 +1,305 @@
+@if (me(); as m) {
+
+<tyro-ui-page-header [label]="lang() === 'en' ? 'Account' : 'Compte'" [title]="lang() === 'en' ? 'My profile' : 'Mon profil'"></tyro-ui-page-header>
+
+<div class="acc-page">
+
+  <!-- ── En-tête ─────────────────────────────────────────── -->
+  <header class="acc-header">
+    <tyro-ui-avatar [src]="avatar()" [name]="name()" size="lg"></tyro-ui-avatar>
+    <div class="acc-header-text">
+      <span class="acc-label">Useritium · &#64;{{ m.username }}</span>
+      <h2 class="acc-title">{{ name() }}</h2>
+    </div>
+  </header>
+
+  <div class="acc-grid">
+
+    <!-- ── Profil ────────────────────────────────────── -->
+    <tyro-ui-bento-card icon="ri-user-line" [label]="lang() === 'en' ? 'Public profile' : 'Profil public'" [title]="lang() === 'en' ? 'Profile' : 'Profil'">
+
+      <span class="acc-field-label">{{ lang() === 'en' ? 'Profile picture' : 'Photo de profil' }}</span>
+      <div class="acc-row acc-row--spaced">
+        <span class="acc-pp">
+          <tyro-ui-avatar [src]="avatar()" [name]="name()" size="md"></tyro-ui-avatar>
+          <span class="acc-hint">{{ lang() === 'en' ? 'JPEG, PNG or WebP · 2 MB max' : 'JPEG, PNG ou WebP · 2 Mo max' }}</span>
+        </span>
+        <span class="acc-actions">
+          <tyro-ui-button size="sm" variant="lite" icon="ri-upload-2-line" [disabled]="busy()" (clicked)="pickAvatar()">
+            {{ lang() === 'en' ? 'Change' : 'Changer' }}
+          </tyro-ui-button>
+          @if (m.pp) {
+            <tyro-ui-button size="sm" variant="ghost" icon="ri-image-close-line" [disabled]="busy()" (clicked)="removeAvatar()">
+              {{ lang() === 'en' ? 'Remove' : 'Retirer' }}
+            </tyro-ui-button>
+          }
+        </span>
+        <input #avatarInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onAvatarSelected($event)">
+      </div>
+      @if (avatarError(); as error) {
+        <tyro-ui-alert type="danger" [closable]="false" [message]="error"></tyro-ui-alert>
+      }
+
+      <span class="acc-field-label acc-field-label--spaced">{{ lang() === 'en' ? 'Display name' : 'Nom affiché' }}</span>
+      @if (editingDisplayName()) {
+        <form class="acc-inline-form" (submit)="saveDisplayName($event)">
+          <tyro-ui-text-field
+            [label]="lang() === 'en' ? 'Display name (empty = username)' : 'Nom affiché (vide = pseudo)'"
+            [value]="newDisplayName"
+            [disabled]="busy()"
+            (valueChange)="newDisplayName = $event">
+          </tyro-ui-text-field>
+          <tyro-ui-button type="submit" icon="ri-check-line" [disabled]="busy()">
+            {{ lang() === 'en' ? 'Save' : 'Enregistrer' }}
+          </tyro-ui-button>
+          <tyro-ui-button variant="ghost" icon="ri-close-line" [disabled]="busy()" (clicked)="editingDisplayName.set(false)"></tyro-ui-button>
+        </form>
+        @if (displayNameError(); as error) {
+          <tyro-ui-alert type="danger" [closable]="false" [message]="error"></tyro-ui-alert>
+        }
+      } @else {
+        <div class="acc-row">
+          @if (m.displayName) {
+            <strong class="acc-value">{{ m.displayName }}</strong>
+          } @else {
+            <span class="acc-hint">{{ lang() === 'en' ? 'None: your username is shown.' : 'Aucun : votre pseudo est affiché.' }}</span>
+          }
+          <tyro-ui-button size="sm" variant="lite" icon="ri-pencil-line" [disabled]="busy()" (clicked)="startEditDisplayName()">
+            {{ lang() === 'en' ? 'Edit' : 'Modifier' }}
+          </tyro-ui-button>
+        </div>
+      }
+
+      <span class="acc-field-label acc-field-label--spaced">{{ lang() === 'en' ? 'Username' : 'Pseudo' }}</span>
+      @if (editingUsername()) {
+        <form class="acc-stack-form" (submit)="saveUsername($event)">
+          <tyro-ui-text-field
+            [label]="lang() === 'en' ? 'New username' : 'Nouveau pseudo'"
+            [value]="newUsername"
+            [disabled]="busy()"
+            (valueChange)="newUsername = $event">
+          </tyro-ui-text-field>
+          <tyro-ui-text-field
+            type="password"
+            [label]="lang() === 'en' ? 'Current password' : 'Mot de passe actuel'"
+            [value]="usernamePassword"
+            [disabled]="busy()"
+            (valueChange)="usernamePassword = $event">
+          </tyro-ui-text-field>
+          <p class="acc-hint">
+            {{ lang() === 'en'
+              ? 'You sign in with your username: your other devices will be signed out.'
+              : 'Le pseudo sert à vous connecter : vos autres appareils seront déconnectés.' }}
+          </p>
+          @if (usernameError(); as error) {
+            <tyro-ui-alert type="danger" [closable]="false" [message]="error"></tyro-ui-alert>
+          }
+          <div class="acc-actions">
+            <tyro-ui-button type="submit" icon="ri-check-line"
+                            [disabled]="busy() || !newUsername.trim() || newUsername.trim() === m.username || !usernamePassword">
+              {{ lang() === 'en' ? 'Save' : 'Enregistrer' }}
+            </tyro-ui-button>
+            <tyro-ui-button variant="ghost" icon="ri-close-line" [disabled]="busy()" (clicked)="editingUsername.set(false)">
+              {{ lang() === 'en' ? 'Cancel' : 'Annuler' }}
+            </tyro-ui-button>
+          </div>
+        </form>
+      } @else {
+        <div class="acc-row">
+          <strong class="acc-value">{{ m.username }}</strong>
+          <tyro-ui-button size="sm" variant="lite" icon="ri-pencil-line" [disabled]="busy()" (clicked)="startEditUsername()">
+            {{ lang() === 'en' ? 'Edit' : 'Modifier' }}
+          </tyro-ui-button>
+        </div>
+      }
+    </tyro-ui-bento-card>
+
+    <!-- ── Emails ────────────────────────────────────── -->
+    <tyro-ui-bento-card icon="ri-mail-line" [label]="m.emails.length + ' / ' + MAX_EMAILS" [title]="lang() === 'en' ? 'E-mail addresses' : 'Adresses email'">
+      <ul class="acc-emails">
+        @for (email of m.emails; track email.id) {
+          <li class="acc-email">
+            <div class="acc-email-main">
+              <span class="acc-email-address">{{ email.email }}</span>
+              <span class="acc-email-chips">
+                @if (email.isDefault) {
+                  <tyro-ui-chip variant="accent" size="sm" icon="ri-star-line">{{ lang() === 'en' ? 'Default' : 'Par défaut' }}</tyro-ui-chip>
+                }
+                @if (email.isVerified) {
+                  <tyro-ui-chip variant="success" size="sm" icon="ri-checkbox-circle-line">{{ lang() === 'en' ? 'Verified' : 'Vérifié' }}</tyro-ui-chip>
+                } @else {
+                  <tyro-ui-chip variant="warning" size="sm" icon="ri-time-line">{{ lang() === 'en' ? 'Awaiting confirmation' : 'En attente de confirmation' }}</tyro-ui-chip>
+                }
+              </span>
+            </div>
+            <span class="acc-actions">
+              @if (!email.isDefault && email.isVerified) {
+                <tyro-ui-button size="sm" variant="lite" icon="ri-star-line" [disabled]="busy()" (clicked)="setDefaultEmail(email)">
+                  {{ lang() === 'en' ? 'Make default' : 'Par défaut' }}
+                </tyro-ui-button>
+              }
+              @if (canDeleteEmail(email)) {
+                <tyro-ui-button size="sm" variant="ghost" icon="ri-delete-bin-line" [disabled]="busy()" (clicked)="deleteEmail(email)"></tyro-ui-button>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+
+      <p class="acc-hint">
+        {{ lang() === 'en'
+          ? 'The default e-mail is used to sign in and to receive password resets. Only a verified e-mail can become the default one.'
+          : 'L\'email par défaut sert à vous connecter et à recevoir les réinitialisations de mot de passe. Seul un email vérifié peut le devenir.' }}
+      </p>
+
+      @if (m.emails.length < MAX_EMAILS) {
+        <form class="acc-inline-form" (submit)="addEmail($event)">
+          <tyro-ui-text-field
+            type="email"
+            [label]="lang() === 'en' ? 'Add an e-mail' : 'Ajouter un email'"
+            [value]="newEmail"
+            [disabled]="busy()"
+            (valueChange)="newEmail = $event">
+          </tyro-ui-text-field>
+          <tyro-ui-button type="submit" icon="ri-add-line" [disabled]="busy() || !newEmail.trim()">
+            {{ lang() === 'en' ? 'Add' : 'Ajouter' }}
+          </tyro-ui-button>
+        </form>
+      }
+      @if (emailError(); as error) {
+        <tyro-ui-alert type="danger" [closable]="false" [message]="error"></tyro-ui-alert>
+      }
+      @if (IS_DEV && devEmailToken(); as dev) {
+        <a class="acc-dev-link" routerLink="/verify-email" [queryParams]="{ token: dev.token }">
+          <i class="ri-code-s-slash-line"></i>
+          {{ lang() === 'en' ? 'Simulate the confirmation link for' : 'Simuler le lien de confirmation pour' }} {{ dev.email }} (dev)
+        </a>
+      }
+    </tyro-ui-bento-card>
+
+  </div>
+
+  <div class="acc-grid">
+
+    <!-- ── Mot de passe ──────────────────────────────── -->
+    <tyro-ui-bento-card icon="ri-lock-password-line" [label]="lang() === 'en' ? 'Security' : 'Sécurité'" [title]="lang() === 'en' ? 'Password' : 'Mot de passe'">
+      <form class="acc-stack-form" (submit)="savePassword($event)">
+        <tyro-ui-text-field
+          type="password"
+          [label]="lang() === 'en' ? 'Current password' : 'Mot de passe actuel'"
+          [value]="currentPassword"
+          [disabled]="busy()"
+          (valueChange)="currentPassword = $event">
+        </tyro-ui-text-field>
+        <tyro-ui-text-field
+          type="password"
+          [label]="lang() === 'en' ? 'New password (8 characters min.)' : 'Nouveau mot de passe (8 caractères min.)'"
+          [value]="newPassword"
+          [disabled]="busy()"
+          (valueChange)="newPassword = $event">
+        </tyro-ui-text-field>
+        <tyro-ui-text-field
+          type="password"
+          [label]="lang() === 'en' ? 'Confirm the new password' : 'Confirmer le nouveau mot de passe'"
+          [value]="confirmPassword"
+          [disabled]="busy()"
+          (valueChange)="confirmPassword = $event">
+        </tyro-ui-text-field>
+        <p class="acc-hint">
+          {{ lang() === 'en'
+            ? 'All your devices will be signed out, including this one.'
+            : 'Tous vos appareils seront déconnectés, y compris celui-ci.' }}
+        </p>
+        @if (passwordError(); as error) {
+          <tyro-ui-alert type="danger" [closable]="false" [message]="error"></tyro-ui-alert>
+        }
+        <div class="acc-actions">
+          <tyro-ui-button type="submit" icon="ri-check-line" [disabled]="busy() || !currentPassword || !newPassword || !confirmPassword">
+            {{ lang() === 'en' ? 'Change password' : 'Changer le mot de passe' }}
+          </tyro-ui-button>
+        </div>
+      </form>
+    </tyro-ui-bento-card>
+
+    <!-- ── Sessions ──────────────────────────────────── -->
+    <tyro-ui-bento-card icon="ri-shield-keyhole-line" [label]="lang() === 'en' ? 'Security' : 'Sécurité'" title="Sessions">
+      <div class="acc-action">
+        <div>
+          <strong>{{ lang() === 'en' ? 'Sign out everywhere' : 'Déconnecter tous les appareils' }}</strong>
+          <p class="acc-hint">
+            {{ lang() === 'en'
+              ? 'Closes every session of your account, including this one.'
+              : 'Ferme toutes les sessions de votre compte, y compris celle-ci.' }}
+          </p>
+        </div>
+        <tyro-ui-button variant="lite" icon="ri-logout-box-r-line" [disabled]="busy()" (clicked)="logoutAllDevices()">
+          {{ lang() === 'en' ? 'Sign out' : 'Déconnecter' }}
+        </tyro-ui-button>
+      </div>
+    </tyro-ui-bento-card>
+
+  </div>
+
+  <!-- ── Services liés (données de démonstration, route API à venir) ── -->
+  <tyro-ui-bento-card icon="ri-links-line" [label]="lang() === 'en' ? 'Account' : 'Compte'" [title]="lang() === 'en' ? 'Linked services' : 'Services liés'">
+    @if (services.length > 0) {
+      @for (svc of services; track svc.service) {
+        <div class="acc-service">
+          <img [src]="svc.image" [alt]="svc.service" class="acc-service-img">
+          <div class="acc-service-info">
+            <span class="acc-service-name">{{ svc.service }}</span>
+            <span class="acc-hint">{{ svc.username }}</span>
+          </div>
+          <span class="acc-hint">{{ lang() === 'en' ? 'Linked on' : 'Lié le' }} {{ svc.linkedAt }}</span>
+        </div>
+      }
+    } @else {
+      <p class="acc-hint">{{ lang() === 'en' ? 'Your account is not linked to any service.' : 'Votre compte n\'est lié à aucun service.' }}</p>
+    }
+  </tyro-ui-bento-card>
+
+  <!-- ── Suppression du compte ─────────────────────────── -->
+  <tyro-ui-bento-card icon="ri-error-warning-line" [label]="lang() === 'en' ? 'Danger zone' : 'Zone de danger'" [title]="lang() === 'en' ? 'Delete my account' : 'Supprimer mon compte'">
+    @if (isInterne()) {
+      <tyro-ui-alert
+        type="info"
+        [closable]="false"
+        [message]="lang() === 'en'
+          ? 'An internal account cannot be deleted here: contact an owner.'
+          : 'Un compte interne ne peut pas être supprimé ici : contactez un owner.'">
+      </tyro-ui-alert>
+    } @else {
+      <form class="acc-stack-form" (submit)="deleteAccount($event)">
+        <p class="acc-hint">
+          {{ lang() === 'en'
+            ? 'Your account, e-mails and picture will be permanently erased and your username will become available again. Billing data for your services is kept by Tyrolium under the name "Deleted account". Not possible while you still have ongoing services or servers.'
+            : 'Votre compte, vos emails et votre photo seront effacés définitivement et votre pseudo redeviendra disponible. Les données de facturation de vos services sont conservées par Tyrolium sous le nom « Compte supprimé ». Impossible tant que vous avez des prestations ou des serveurs en cours.' }}
+        </p>
+        <tyro-ui-text-field
+          type="password"
+          [label]="lang() === 'en' ? 'Current password' : 'Mot de passe actuel'"
+          [value]="deletePassword"
+          [disabled]="busy()"
+          (valueChange)="deletePassword = $event">
+        </tyro-ui-text-field>
+        <tyro-ui-checkbox
+          [label]="lang() === 'en' ? 'I understand that this is permanent' : 'Je comprends que c\'est définitif'"
+          [value]="deleteUnderstood"
+          [disabled]="busy()"
+          (valueChange)="deleteUnderstood = $event">
+        </tyro-ui-checkbox>
+        @if (deleteError(); as error) {
+          <tyro-ui-alert type="danger" [closable]="false" [message]="error"></tyro-ui-alert>
+        }
+        <div class="acc-actions">
+          <tyro-ui-button type="submit" icon="ri-delete-bin-2-line" [disabled]="busy() || !deletePassword || !deleteUnderstood">
+            {{ lang() === 'en' ? 'Delete my account' : 'Supprimer mon compte' }}
+          </tyro-ui-button>
+        </div>
+      </form>
+    }
+  </tyro-ui-bento-card>
+
+</div>
+
+}

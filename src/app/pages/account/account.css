@@ -1,0 +1,207 @@
+.acc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+/* ─── En-tête ─────────────────────────────────── */
+
+.acc-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.acc-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.acc-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--dash-text-2);
+  word-break: break-all;
+}
+
+.acc-title {
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--dash-text);
+  line-height: 1.1;
+}
+
+.acc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+/* ─── Champs ──────────────────────────────────── */
+
+.acc-field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--dash-text-2);
+}
+
+.acc-field-label--spaced { margin-top: 1.25rem; }
+
+.acc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.acc-row--spaced { margin-bottom: 0.75rem; }
+
+.acc-pp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.acc-pp .acc-hint { margin: 0; }
+
+.acc-value {
+  font-size: 1rem;
+  color: var(--dash-text);
+  word-break: break-all;
+}
+
+.acc-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.acc-inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+.acc-inline-form tyro-ui-text-field { flex: 1; }
+
+.acc-stack-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.acc-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--dash-text-muted);
+}
+
+/* ─── Emails ──────────────────────────────────── */
+
+.acc-emails {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.acc-email {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: var(--dash-bg);
+  box-shadow: var(--shadow-inset);
+}
+
+.acc-email-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.acc-email-address {
+  font-weight: 600;
+  color: var(--dash-text);
+  word-break: break-all;
+}
+
+.acc-email-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* Hors production uniquement : remplace le lien reçu par email. */
+.acc-dev-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px dashed var(--dash-orange);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  color: var(--dash-orange);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.acc-dev-link:hover { background: rgba(245, 158, 11, 0.08); }
+
+/* ─── Sessions ────────────────────────────────── */
+
+.acc-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.acc-action strong { color: var(--dash-text); }
+
+/* ─── Services liés ───────────────────────────── */
+
+.acc-service {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--dash-border);
+}
+
+.acc-service:last-child { border-bottom: none; }
+
+.acc-service-img { width: 30px; height: 30px; object-fit: contain; }
+
+.acc-service-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.acc-service-info .acc-hint { margin: 0; }
+
+.acc-service-name { font-size: 14px; font-weight: 600; color: var(--dash-text); }
+
+@media (max-width: 600px) {
+  .acc-inline-form { flex-direction: column; align-items: stretch; }
+  .acc-action { flex-direction: column; align-items: flex-start; }
+}

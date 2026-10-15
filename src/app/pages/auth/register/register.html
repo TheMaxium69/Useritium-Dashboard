@@ -1,0 +1,78 @@
+<tyro-ui-auth-card>
+
+  <span authSubtitle>{{ lang() === 'en' ? 'Create your Useritium account' : 'Créez votre compte Useritium' }}</span>
+
+  @if (done(); as d) {
+    <div class="auth-form">
+      <div class="auth-state-icon"><i class="ri-mail-send-line"></i></div>
+      <p class="auth-text">
+        {{ lang() === 'en' ? 'Your account has been created. Confirm the e-mail address' : 'Votre compte est créé. Confirmez l\'adresse' }}
+        <strong>{{ d.email }}</strong>
+        {{ lang() === 'en' ? 'with the link we sent you before signing in.' : 'grâce au lien envoyé avant de vous connecter.' }}
+      </p>
+
+      @if (IS_DEV && d.devToken) {
+        <a class="auth-secondary" routerLink="/verify-email" [queryParams]="{ token: d.devToken }">
+          <i class="ri-code-s-slash-line"></i>
+          {{ lang() === 'en' ? 'Simulate clicking the link (dev)' : 'Simuler le clic sur le lien (dev)' }}
+        </a>
+      }
+
+      <a class="auth-submit" routerLink="/">{{ lang() === 'en' ? 'Back to sign-in' : 'Retour à la connexion' }}</a>
+    </div>
+  } @else {
+    <form class="auth-form" (submit)="submit($event)" novalidate>
+
+      @if (error(); as err) {
+        <p class="auth-error"><i class="ri-error-warning-line"></i> {{ err }}</p>
+      }
+
+      <div class="auth-field">
+        <label for="reg-username">{{ lang() === 'en' ? 'Username' : 'Nom d\'utilisateur' }}</label>
+        <input id="reg-username" type="text" name="username" [(ngModel)]="username" [disabled]="loading()"
+               [placeholder]="lang() === 'en' ? 'Your username' : 'Votre pseudo'" autocomplete="username" required>
+        @if (fieldErrors().username; as m) { <p class="auth-hint is-error">{{ m }}</p> }
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-email">E-mail</label>
+        <input id="reg-email" type="email" name="email" [(ngModel)]="email" [disabled]="loading()"
+               [placeholder]="lang() === 'en' ? 'you@example.com' : 'vous@exemple.fr'" autocomplete="email" required>
+        @if (fieldErrors().email; as m) { <p class="auth-hint is-error">{{ m }}</p> }
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-password">{{ lang() === 'en' ? 'Password' : 'Mot de passe' }}</label>
+        <div class="auth-pass-wrap">
+          <input id="reg-password" [type]="showPass ? 'text' : 'password'" name="password" [(ngModel)]="password"
+                 [disabled]="loading()" [placeholder]="lang() === 'en' ? '8 characters minimum' : '8 caractères minimum'"
+                 autocomplete="new-password" required>
+          <button type="button" class="auth-pass-toggle" (click)="showPass = !showPass"
+                  [attr.aria-label]="lang() === 'en' ? 'Show password' : 'Afficher le mot de passe'">
+            <i [class]="showPass ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+          </button>
+        </div>
+        @if (fieldErrors().password; as m) { <p class="auth-hint is-error">{{ m }}</p> }
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-confirm">{{ lang() === 'en' ? 'Confirm password' : 'Confirmer le mot de passe' }}</label>
+        <input id="reg-confirm" [type]="showPass ? 'text' : 'password'" name="confirm" [(ngModel)]="confirm"
+               [disabled]="loading()" autocomplete="new-password" required>
+        @if (fieldErrors().confirm; as m) { <p class="auth-hint is-error">{{ m }}</p> }
+      </div>
+
+      <button type="submit" class="auth-submit" [disabled]="loading()">
+        @if (loading()) { <i class="ri-loader-4-line auth-spinner"></i> }
+        {{ loading()
+          ? (lang() === 'en' ? 'Creating…' : 'Création…')
+          : (lang() === 'en' ? 'Create my account' : 'Créer mon compte') }}
+      </button>
+
+      <div class="auth-links is-center">
+        <a class="auth-link" routerLink="/">{{ lang() === 'en' ? 'Already have an account? Sign in' : 'Déjà un compte ? Se connecter' }}</a>
+      </div>
+    </form>
+  }
+
+</tyro-ui-auth-card>

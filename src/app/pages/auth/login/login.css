@@ -1,0 +1,6 @@
+/* Page plein écran hors layout : html/body ne défilent pas (styles.css). */
+:host {
+  display: block;
+  height: 100dvh;
+  overflow-y: auto;
+}

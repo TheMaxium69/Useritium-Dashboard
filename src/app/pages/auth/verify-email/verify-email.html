@@ -1,0 +1,32 @@
+<tyro-ui-auth-card>
+
+  <span authSubtitle>{{ lang() === 'en' ? 'E-mail confirmation' : 'Confirmation de l\'email' }}</span>
+
+  <div class="auth-form">
+    @switch (state()) {
+      @case ('loading') {
+        <div class="auth-state-icon"><i class="ri-loader-4-line auth-spinner"></i></div>
+        <p class="auth-text">{{ lang() === 'en' ? 'Checking your link…' : 'Vérification du lien…' }}</p>
+      }
+      @case ('success') {
+        <div class="auth-state-icon is-success"><i class="ri-checkbox-circle-line"></i></div>
+        <p class="auth-text">{{ message() }}</p>
+        @if (auth.user()) {
+          <a class="auth-submit" routerLink="/account">{{ lang() === 'en' ? 'Back to my account' : 'Retour à mon compte' }}</a>
+        } @else {
+          <a class="auth-submit" routerLink="/">{{ lang() === 'en' ? 'Sign in' : 'Se connecter' }}</a>
+        }
+      }
+      @case ('error') {
+        <div class="auth-state-icon is-error"><i class="ri-error-warning-line"></i></div>
+        <p class="auth-text">{{ message() }}</p>
+        <a class="auth-submit" [routerLink]="auth.user() ? '/account' : '/'">
+          {{ auth.user()
+            ? (lang() === 'en' ? 'Back to my account' : 'Retour à mon compte')
+            : (lang() === 'en' ? 'Back to sign-in' : 'Retour à la connexion') }}
+        </a>
+      }
+    }
+  </div>
+
+</tyro-ui-auth-card>

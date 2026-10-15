@@ -1,0 +1,35 @@
+<p class="dash-title">Services</p>
+<h1 class="page-heading">TyroServ</h1>
+
+@if (account) {
+  <div class="service-profile dash-card">
+    <img src="assets/tyrolium-ui/projects/TyroServ.png" alt="TyroServ" class="service-logo">
+    <div class="service-identity">
+      <h2 class="service-username">{{ account.username }}</h2>
+      <span class="service-linked">Lié le {{ account.linkedAt }}</span>
+    </div>
+    <a href="https://tyroserv.fr" target="_blank" class="btn-primary btn-sm">
+      <i class="ri-external-link-line"></i> Voir le profil
+    </a>
+  </div>
+
+  <h3 class="dash-section-title">Statistiques</h3>
+
+  <div class="stats-grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-card dash-card">
+        <i [class]="stat.icon + ' stat-icon'"></i>
+        <span class="stat-value">{{ stat.value }}</span>
+        <span class="stat-label">{{ stat.label }}</span>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="empty-state dash-card">
+    <img src="assets/tyrolium-ui/projects/TyroServ.png" alt="TyroServ" class="empty-logo">
+    <p>Votre compte n'est pas lié à TyroServ.</p>
+    <a href="https://tyroserv.fr" target="_blank" class="btn-primary">
+      <i class="ri-link"></i> Lier mon compte
+    </a>
+  </div>
+}
