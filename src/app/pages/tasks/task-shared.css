@@ -1,0 +1,104 @@
+/* Styles communs des tâches (liste, tableau, détail). */
+
+/* Case à cocher ronde, colorée selon la priorité. */
+.tk-check {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--tk-prio, var(--dash-text-muted));
+  background: color-mix(in srgb, var(--tk-prio, transparent) 12%, transparent);
+  color: #fff;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tk-check i { opacity: 0; }
+.tk-check:hover i { opacity: 0.6; color: var(--tk-prio, var(--dash-text-2)); }
+.tk-check.is-done { background: var(--tk-prio, var(--dash-text-muted)); }
+.tk-check.is-done i { opacity: 1; color: #fff; }
+.tk-check:disabled { cursor: default; opacity: 0.6; }
+
+/* Petites infos sous le titre. */
+.tk-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  color: var(--dash-text-2);
+}
+
+.tk-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.tk-meta-item.is-overdue { color: var(--dash-red); font-weight: 600; }
+.tk-meta-item.is-today   { color: var(--dash-green); font-weight: 600; }
+
+/* Étiquette colorée. */
+.tk-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 160px;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--dash-text);
+  background: var(--nt-bg);
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.25);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-dot {
+  flex-shrink: 0;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--nt-bg);
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.45);
+}
+
+/* Champ texte sans cadre (titres éditables, ajout rapide). */
+.tk-bare {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  font: inherit;
+  color: var(--dash-text);
+  background: transparent;
+}
+
+.tk-bare::placeholder { color: var(--dash-text-muted); }
+
+/* Ligne d'ajout rapide. */
+.tk-add {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  color: var(--dash-text-2);
+  background: var(--dash-card-bg);
+  border: 1px dashed var(--dash-border);
+  transition: border-color 0.15s;
+}
+
+.tk-add:focus-within { border-style: solid; border-color: var(--dash-accent); }
+.tk-add > i { font-size: 1.1rem; color: var(--dash-accent); }
+
+:host-context([data-theme="dark"]) .tk-add > i,
+:host-context([data-theme="dark"]) .tk-add:focus-within { color: #7c9bff; border-color: #7c9bff; }

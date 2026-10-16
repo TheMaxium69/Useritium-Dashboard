@@ -1,0 +1,166 @@
+<tyro-ui-page-header [label]="t('Productivity', 'Productivité')" [title]="t('Notes', 'Notes')">
+  {{ t('Jot down ideas, lists and reminders. Everything is saved automatically.', 'Notez vos idées, listes et pense-bêtes. Tout est enregistré automatiquement.') }}
+</tyro-ui-page-header>
+
+<div class="nt-layout">
+
+  <!-- ── Navigation ──────────────────────────────────────── -->
+  <nav class="nt-nav" [attr.aria-label]="t('Notes sections', 'Rubriques des notes')">
+    <button type="button" class="nt-nav-item" [class.is-active]="view() === 'active' && !labelId()" (click)="select('active')">
+      <i class="ri-lightbulb-line"></i><span>{{ t('Notes', 'Notes') }}</span>
+    </button>
+    @for (l of labels(); track l.id) {
+      <button type="button" class="nt-nav-item" [class.is-active]="labelId() === l.id" (click)="select('active', l.id)">
+        <i class="ri-price-tag-3-line"></i><span>{{ l.name }}</span>
+        @if (l.noteCount) { <small>{{ l.noteCount }}</small> }
+      </button>
+    }
+    <button type="button" class="nt-nav-item" (click)="labelsOpen.set(true)">
+      <i class="ri-pencil-line"></i><span>{{ t('Edit labels', 'Modifier les étiquettes') }}</span>
+    </button>
+    <button type="button" class="nt-nav-item" [class.is-active]="view() === 'archived'" (click)="select('archived')">
+      <i class="ri-archive-line"></i><span>{{ t('Archive', 'Archives') }}</span>
+    </button>
+    <button type="button" class="nt-nav-item" [class.is-active]="view() === 'trash'" (click)="select('trash')">
+      <i class="ri-delete-bin-line"></i><span>{{ t('Trash', 'Corbeille') }}</span>
+    </button>
+  </nav>
+
+  <!-- ── Contenu ─────────────────────────────────────────── -->
+  <section class="nt-main">
+
+    <div class="nt-search">
+      <tyro-ui-text-field icon="ri-search-line" [value]="search()" [placeholder]="t('Search your notes', 'Rechercher dans vos notes')"
+                          (valueChange)="onSearch($event)"></tyro-ui-text-field>
+    </div>
+
+    @if (view() === 'active') {
+      <div class="nt-composer">
+        @if (composing()) {
+          @for (k of [composeKey()]; track k) {
+            <app-note-editor #composer mode="new" [draft]="composeDraft()" [labels]="labels()" [closeOnOutside]="true"
+                             (closed)="closeComposer()" (labelCreated)="onLabelCreated()"></app-note-editor>
+          }
+        } @else {
+          <div class="nt-composer-bar">
+            <button type="button" class="nt-composer-input" (click)="openComposer('text')">{{ t('Take a note…', 'Créer une note…') }}</button>
+            <button type="button" class="nt-icon-btn" (click)="openComposer('checklist')" [attr.title]="t('New list', 'Nouvelle liste')">
+              <i class="ri-checkbox-line"></i>
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (view() === 'trash') {
+      <div class="nt-trash-bar">
+        <span><i class="ri-information-line"></i> {{ t('Notes in the trash are deleted after 30 days.', 'Les notes de la corbeille sont supprimées au bout de 30 jours.') }}</span>
+        @if (notes().length) {
+          <tyro-ui-button size="sm" variant="ghost" icon="ri-delete-bin-2-line" (clicked)="emptyTrash()">{{ t('Empty trash', 'Vider la corbeille') }}</tyro-ui-button>
+        }
+      </div>
+    }
+
+    @if (error(); as e) {
+      <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert>
+    } @else if (loading()) {
+      <div class="nt-grid">
+        @for (h of [140, 90, 180, 110, 150, 100]; track $index) {
+          <div class="nt-cell"><tyro-ui-skeleton [height]="h + 'px'" borderRadius="14px"></tyro-ui-skeleton></div>
+        }
+      </div>
+    } @else if (notes().length === 0) {
+      <div class="nt-empty">
+        @if (search().trim()) {
+          <i class="ri-search-line"></i>
+          <strong>{{ t('No matching notes', 'Aucune note trouvée') }}</strong>
+        } @else if (view() === 'archived') {
+          <i class="ri-archive-line"></i>
+          <strong>{{ t('Your archived notes appear here', 'Vos notes archivées s\'affichent ici') }}</strong>
+        } @else if (view() === 'trash') {
+          <i class="ri-delete-bin-line"></i>
+          <strong>{{ t('No notes in the trash', 'Aucune note dans la corbeille') }}</strong>
+        } @else if (currentLabel(); as l) {
+          <i class="ri-price-tag-3-line"></i>
+          <strong>{{ t('No notes with this label yet', 'Aucune note avec cette étiquette') }}</strong>
+        } @else {
+          <i class="ri-lightbulb-line"></i>
+          <strong>{{ t('Your notes appear here', 'Vos notes s\'affichent ici') }}</strong>
+        }
+      </div>
+    } @else {
+      @if (pinned().length) {
+        <h2 class="nt-section">{{ t('Pinned', 'Épinglées') }}</h2>
+        <div class="nt-grid">
+          @for (n of pinned(); track n.id) {
+            <div class="nt-cell">
+              <app-note-card [note]="n" (opened)="open(n)" (action)="onCardAction(n, $event)"
+                             (color)="patch(n, { color: $event }, true)" (toggled)="toggleItem(n, $event)"></app-note-card>
+            </div>
+          }
+        </div>
+        @if (others().length) { <h2 class="nt-section">{{ t('Others', 'Autres') }}</h2> }
+      }
+      <div class="nt-grid">
+        @for (n of others(); track n.id) {
+          <div class="nt-cell">
+            <app-note-card [note]="n" (opened)="open(n)" (action)="onCardAction(n, $event)"
+                           (color)="patch(n, { color: $event }, true)" (toggled)="toggleItem(n, $event)"></app-note-card>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<!-- ── Édition d'une note ─────────────────────────────────── -->
+@if (editing(); as note) {
+  <div class="nt-overlay" appPortal (mousedown)="onBackdrop($event, 'editor')">
+    <div class="nt-dialog" role="dialog" aria-modal="true">
+      <app-note-editor mode="edit" [draft]="editDraft()!" [labels]="labels()"
+                       (changed)="patch(note, $event)" (closed)="closeEditor()"
+                       (action)="onEditorAction(note, $event)" (labelCreated)="onLabelCreated()"></app-note-editor>
+    </div>
+  </div>
+}
+
+<!-- ── Gestion des étiquettes ─────────────────────────────── -->
+@if (labelsOpen()) {
+  <div class="nt-overlay" appPortal (mousedown)="onBackdrop($event, 'labels')" (keydown.escape)="labelsOpen.set(false)">
+    <div class="nt-dialog nt-labels" role="dialog" aria-modal="true">
+      <h3>{{ t('Edit labels', 'Modifier les étiquettes') }}</h3>
+
+      @if (labels().length < LIMITS.LABELS_MAX) {
+        <form class="nt-label-row" (submit)="$event.preventDefault(); createLabel()">
+          <i class="ri-add-line"></i>
+          <input type="text" [value]="newLabel()" [maxLength]="LIMITS.LABEL_NAME_MAX" [placeholder]="t('Create a new label', 'Créer une étiquette')"
+                 (input)="newLabel.set($any($event.target).value)">
+          <button type="submit" class="nt-icon-btn" [disabled]="!newLabel().trim()" [attr.title]="t('Create', 'Créer')"><i class="ri-check-line"></i></button>
+        </form>
+      } @else {
+        <p class="nt-labels-hint">{{ t('Maximum of 50 labels reached.', 'Limite de 50 étiquettes atteinte.') }}</p>
+      }
+
+      <ul class="nt-label-list">
+        @for (l of labels(); track l.id) {
+          <li class="nt-label-row">
+            <button type="button" class="nt-icon-btn" (click)="deleteLabel(l)" [attr.title]="t('Delete label', 'Supprimer l\'étiquette')">
+              <i class="ri-delete-bin-line"></i>
+            </button>
+            <input #name type="text" [value]="l.name" [maxLength]="LIMITS.LABEL_NAME_MAX"
+                   (keydown.enter)="name.blur()" (blur)="renameLabel(l, name)">
+            <i class="ri-pencil-line nt-label-edit"></i>
+          </li>
+        } @empty {
+          <li class="nt-labels-hint">{{ t('No labels yet.', 'Aucune étiquette pour l\'instant.') }}</li>
+        }
+      </ul>
+
+      @if (labelError(); as e) { <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert> }
+
+      <div class="nt-labels-foot">
+        <tyro-ui-button size="sm" variant="lite" (clicked)="labelsOpen.set(false)">{{ t('Done', 'Terminé') }}</tyro-ui-button>
+      </div>
+    </div>
+  </div>
+}

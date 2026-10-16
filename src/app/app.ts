@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import {
-  ITyroUiDashNavItem, TyroUiConfirmModal, TyroUiDashboardLayout, TyroUiSkeleton, TyroUiSnackbar,
+  ITyroUiDashNavItem, TyroUiConfirmModal, TyroUiDashboardLayout, TyroUiLangService, TyroUiSkeleton, TyroUiSnackbar,
 } from 'tyrolium-ui';
 import { PUBLIC_PATHS } from './app.routes';
 import { Login } from './pages/auth/login/login';
@@ -18,6 +18,7 @@ import { DashAuthService } from './services/dash-auth.service';
 })
 export class App {
   readonly auth = inject(DashAuthService);
+  private readonly lang   = inject(TyroUiLangService).lang;
   private readonly router = inject(Router);
 
   private readonly url = toSignal(
@@ -36,32 +37,34 @@ export class App {
   readonly PROJECT_LOGO_WHITE    = 'assets/tyrolium-ui/projects/Useritium-White.png';
   readonly PROJECT_UTILITY = 'Dashboard';
 
-  readonly navItems: ITyroUiDashNavItem[] = [
-    { label: 'Dashboard',  icon: 'ri-home-4-line',         link: '/' },
-    { label: 'Compte',     icon: 'ri-shield-user-line',    link: '/account' },
-    {
-      label: 'Workspace', icon: 'ri-archive-drawer-line',  open: false,
-      children: [
-        { label: 'Messagerie', icon: 'ri-mail-line',        link: '/workspace/messages' },
-        { label: 'Notes',      icon: 'ri-sticky-note-line', link: '/workspace/notes' },
-        { label: 'Documents',  icon: 'ri-file-line',        link: '/workspace/documents' },
-        { label: 'Cloud',      icon: 'ri-cloud-line',       link: '/workspace/cloud' },
-      ],
-    },
-    {
-      label: 'Produits', icon: 'ri-price-tag-3-line', open: false,
-      children: [
-        { label: 'Prestations', icon: 'ri-hand-coin-line', link: '/products/prestations' },
-        { label: 'Serveurs',    icon: 'ri-server-line',    link: '/products/servers' },
-        { label: 'Jeux',        icon: 'ri-gamepad-line',   link: '/products/games' },
-      ],
-    },
-    {
-      label: 'Services', icon: 'ri-stack-line', open: false,
-      children: [
-        { label: 'TyroServ', icon: 'ri-sword-line',      iconImg: 'assets/tyrolium-ui/projects/TyroServ.png',       link: '/services/tyroserv' },
-        { label: 'Gamenium', icon: 'ri-controller-line', iconImg: 'assets/tyrolium-ui/projects/Gamenium-White.png', link: '/services/gamenium' },
-      ],
-    },
-  ];
+  readonly navItems = computed<ITyroUiDashNavItem[]>(() => {
+    const en = this.lang() === 'en';
+    return [
+      { label: en ? 'Home' : 'Accueil', icon: 'ri-home-5-line', link: '/' },
+      {
+        label: en ? 'Productivity' : 'Productivité', icon: 'ri-flashlight-line', category: true, open: true,
+        children: [
+          { label: 'Notes',                     icon: 'ri-sticky-note-line', link: '/notes' },
+          { label: en ? 'Tasks' : 'Tâches',     icon: 'ri-task-line',        link: '/tasks' },
+          { label: 'Cloud',                     icon: 'ri-cloud-line',       link: '/cloud' },
+        ],
+      },
+      {
+        // Prestations en premier : c'est le cœur de Tyrolium.
+        label: en ? 'Customer area' : 'Espace client', icon: 'ri-store-2-line', category: true, open: true,
+        children: [
+          { label: en ? 'Services' : 'Prestations', icon: 'ri-briefcase-4-line', link: '/prestations' },
+          { label: en ? 'Websites' : 'Sites web',   icon: 'ri-global-line',      link: '/web-sites' },
+          { label: en ? 'Servers' : 'Serveurs',     icon: 'ri-server-line',      link: '/servers' },
+        ],
+      },
+      {
+        label: en ? 'Settings' : 'Paramètres', icon: 'ri-settings-3-line', category: true, open: true,
+        children: [
+          { label: en ? 'My account' : 'Mon compte', icon: 'ri-user-settings-line', link: '/account' },
+          { label: en ? 'Billing' : 'Facturation',   icon: 'ri-bank-card-line',     link: '/billing' },
+        ],
+      },
+    ];
+  });
 }

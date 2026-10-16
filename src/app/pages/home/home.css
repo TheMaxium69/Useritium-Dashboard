@@ -1,144 +1,325 @@
-/* ─── Greeting card ──────────────────────────── */
+.hm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  padding-bottom: 1rem;
+}
 
-.home-greeting {
+/* ─── Bienvenue ───────────────────────────────── */
+
+.hm-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 24px 28px;
-  cursor: pointer;
-  text-decoration: none;
+  gap: 1.25rem;
+  padding: 2rem;
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(120deg, #001a6e 0%, #0533c8 55%, #4055dd 100%);
+  box-shadow: 0 12px 40px rgba(0, 26, 110, 0.25);
 }
 
-.greeting-avatar {
-  width: 64px;
-  height: 64px;
+/* Halo rouge Tyrolium, en bas à droite. */
+.hm-hero-glow {
+  position: absolute;
+  right: -80px;
+  bottom: -120px;
+  width: 320px;
+  height: 320px;
   border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
+  background: radial-gradient(circle, rgba(238, 43, 43, 0.55), rgba(168, 3, 3, 0) 70%);
+  pointer-events: none;
 }
 
-.greeting-info {
+.hm-hero > :not(.hm-hero-glow) { position: relative; }
+
+.hm-hero-avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+.hm-hero-text {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
-.greeting-name {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--dash-text);
-  margin: 0 0 4px;
-}
-
-.greeting-email {
-  font-size: 13px;
-  color: var(--dash-text-2);
-  margin: 0 0 2px;
-}
-
-.greeting-since {
+.hm-hero-date {
   font-size: 11px;
-  color: var(--dash-text-muted);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.75;
 }
 
-.greeting-arrow {
-  font-size: 1.4rem;
-  color: var(--dash-text-muted);
+.hm-hero-date::first-letter { text-transform: uppercase; }
+
+.hm-hero-title {
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-/* ─── Shortcuts grid ─────────────────────────── */
+.hm-hero-sub {
+  margin: 0;
+  max-width: 560px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
 
-.shortcuts-grid {
+.hm-hero-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s;
+}
+
+.hm-hero-cta:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* ─── Chiffres clés ───────────────────────────── */
+
+.hm-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
 }
 
-.shortcut-card {
+/* Chiffres : plus grands que le libellé standard de la tuile. */
+.hm-stats ::ng-deep .bb-label--lg {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.hm-stats ::ng-deep .bb-icon--lg {
+  font-size: 1.8rem;
+  margin-bottom: 2px;
+}
+
+/* ─── Grille ──────────────────────────────────── */
+
+.hm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.hm-more {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dash-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hm-more:hover { text-decoration: underline; }
+
+.hm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Ligne d'alerte. */
+.hm-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  text-decoration: none;
+  background: var(--dash-bg);
+  box-shadow: var(--shadow-inset);
+  transition: transform 0.15s;
+}
+
+.hm-item:hover { transform: translateX(3px); }
+
+.hm-item-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--dash-text-2);
+  background: var(--dash-card-bg);
+}
+
+.hm-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.hm-item-main strong {
+  color: var(--dash-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-item-main small,
+.hm-progress small {
+  font-size: 0.75rem;
+  color: var(--dash-text-muted);
+}
+
+/* Ligne de prestation. */
+.hm-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  text-decoration: none;
+  background: var(--dash-bg);
+  box-shadow: var(--shadow-inset);
+}
+
+.hm-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hm-progress-head strong {
+  min-width: 0;
+  color: var(--dash-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-progress-value {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  color: var(--dash-text);
+}
+
+/* État « rien à signaler ». */
+.hm-ok {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 24px 16px;
-  text-decoration: none;
-  cursor: pointer;
-  position: relative;
-}
-
-.shortcut-card:hover { box-shadow: var(--shadow-card-hover) !important; }
-
-.shortcut-img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-}
-
-.shortcut-icon {
-  font-size: 2rem;
-  color: var(--dash-accent);
-}
-
-[data-theme="dark"] .shortcut-icon { color: #60a5fa; }
-
-.shortcut-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--dash-text);
+  gap: 0.35rem;
+  padding: 1.5rem 1rem;
   text-align: center;
+  font-size: 0.85rem;
+  color: var(--dash-text-2);
 }
 
-.shortcut-count {
-  font-size: 11px;
+.hm-ok strong { color: var(--dash-text); font-size: 0.95rem; }
+
+.hm-ok-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.35rem;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  color: var(--dash-green);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.hm-ok-icon--muted {
   color: var(--dash-text-muted);
-  font-weight: 500;
+  background: var(--dash-bg);
+  box-shadow: var(--shadow-inset);
 }
 
-.shortcut-count.badge {
-  background: var(--dash-accent);
-  color: #fff;
-  padding: 1px 7px;
-  border-radius: 10px;
-  font-size: 10px;
-}
+/* ─── Mon compte ──────────────────────────────── */
 
-/* ─── Product row ────────────────────────────── */
-
-.product-row {
+.hm-account {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  text-decoration: none;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
 }
 
-.product-title {
+.hm-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hm-account-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--dash-text);
+  overflow-wrap: anywhere;
+}
+
+.hm-account-row > i { color: var(--dash-text-muted); }
+
+.hm-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.hm-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
   font-weight: 600;
-  font-size: 14px;
-  min-width: 180px;
+  color: var(--dash-text);
+  text-decoration: none;
+  background: var(--dash-bg);
+  box-shadow: var(--shadow-card-sm);
+  transition: box-shadow 0.2s, color 0.2s;
 }
 
-.product-sub {
-  font-size: 13px;
-  color: var(--dash-text-2);
-  flex: 1;
+.hm-shortcut:hover {
+  color: var(--dash-accent);
+  box-shadow: var(--shadow-inset);
 }
 
-.product-type {
-  font-size: 12px;
-  color: var(--dash-text-muted);
-  margin-left: auto;
-}
+:host-context([data-theme="dark"]) .hm-more,
+:host-context([data-theme="dark"]) .hm-shortcut:hover { color: #7c9bff; }
 
-.product-arrow {
-  font-size: 1.1rem;
-  color: var(--dash-text-muted);
-}
+/* ─── Responsive ──────────────────────────────── */
 
-@media (max-width: 600px) {
-  .home-greeting { padding: 16px; }
-  .greeting-avatar { width: 48px; height: 48px; }
-  .product-sub { display: none; }
-  .shortcuts-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 720px) {
+  .hm-hero { flex-direction: column; align-items: flex-start; padding: 1.5rem; }
+  .hm-stats { gap: 0.6rem; }
+  .hm-stats ::ng-deep .bb-card--short { padding: 16px 6px; }
+  .hm-stats ::ng-deep .bb-icon--lg { font-size: 1.3rem; }
+  .hm-stats ::ng-deep .bb-label--lg { font-size: 1.4rem; }
+  .hm-stats ::ng-deep .bb-sublabel { font-size: 0.7rem; line-height: 1.2; }
 }

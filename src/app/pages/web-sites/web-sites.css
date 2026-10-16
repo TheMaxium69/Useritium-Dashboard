@@ -1,0 +1,90 @@
+.ws-visit,
+.ws-prestation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--dash-accent, #0533c8);
+  text-decoration: none;
+}
+
+/* L'accent #0533c8 manque de contraste sur fond sombre. */
+:host-context([data-theme="dark"]) .ws-visit,
+:host-context([data-theme="dark"]) .ws-prestation { color: #7c9bff; }
+
+.ws-visit:hover,
+.ws-prestation:hover { text-decoration: underline; }
+
+.ws-deadlines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ws-deadline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--dash-bg);
+  box-shadow: var(--shadow-inset);
+}
+
+.ws-deadline-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 1rem;
+  color: var(--dash-text-2);
+  background: var(--dash-card-bg);
+}
+
+.ws-deadline-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ws-deadline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+
+.ws-deadline-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dash-text-muted);
+}
+
+.ws-deadline-date {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--dash-text);
+}
+
+.ws-deadline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--dash-text-muted);
+}
+
+.ws-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  color: var(--dash-green);
+}

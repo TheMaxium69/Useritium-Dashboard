@@ -1,0 +1,131 @@
+@let tk = task();
+<div class="td-overlay" (mousedown)="onBackdrop($event)">
+  <section class="td" role="dialog" aria-modal="true" [attr.aria-label]="tk.title">
+
+    <!-- ── En-tête ─────────────────────────────────────────── -->
+    <header class="td-head">
+      <button type="button" class="tk-check td-check" [class.is-done]="tk.isDone" [style.--tk-prio]="prio().color"
+              (click)="toggleDone()" [attr.aria-label]="tk.isDone ? t('Mark as not done', 'Marquer comme non terminée') : t('Mark as done', 'Marquer comme terminée')">
+        <i class="ri-check-line"></i>
+      </button>
+      <input class="tk-bare td-title" [class.is-done]="tk.isDone" type="text" [value]="tk.title" [maxLength]="LIMITS.TITLE_MAX"
+             [placeholder]="t('Task name', 'Nom de la tâche')" (input)="onTitle($event)">
+      <button type="button" class="nt-icon-btn" (click)="close()" [attr.title]="t('Close', 'Fermer')"><i class="ri-close-line"></i></button>
+    </header>
+
+    <textarea class="tk-bare td-desc" rows="1" [value]="tk.description ?? ''" [maxLength]="LIMITS.DESCRIPTION_MAX"
+              [placeholder]="t('Description', 'Description')" (input)="onDescription($event)"></textarea>
+
+    <!-- ── Propriétés ──────────────────────────────────────── -->
+    <div class="td-props">
+      <div class="td-prop">
+        <span class="td-prop-label"><i class="ri-calendar-line"></i> {{ t('Due date', 'Échéance') }}</span>
+        <div class="td-due">
+          <input type="date" class="td-date" [class.is-overdue]="tk.isOverdue" [value]="tk.dueDate ?? ''" (change)="setDue($any($event.target).value)">
+          <button type="button" class="td-chip" [class.is-on]="tk.dueDate === todayIso()" (click)="setDue(todayIso())">{{ t('Today', 'Aujourd\'hui') }}</button>
+          <button type="button" class="td-chip" [class.is-on]="tk.dueDate === todayIso(1)" (click)="setDue(todayIso(1))">{{ t('Tomorrow', 'Demain') }}</button>
+          @if (tk.dueDate) {
+            <button type="button" class="nt-icon-btn td-small" (click)="setDue(null)" [attr.title]="t('Remove the due date', 'Retirer l\'échéance')"><i class="ri-close-line"></i></button>
+          }
+        </div>
+      </div>
+
+      <div class="td-prop">
+        <span class="td-prop-label"><i class="ri-flag-line"></i> {{ t('Priority', 'Priorité') }}</span>
+        <tyro-ui-select [items]="priorityItems()" [value]="'' + tk.priority" (valueChange)="setPriority($event)"></tyro-ui-select>
+      </div>
+
+      @if (!tk.parentId) {
+        <div class="td-prop">
+          <span class="td-prop-label"><i class="ri-repeat-line"></i> {{ t('Repeat', 'Répétition') }}</span>
+          <tyro-ui-select [items]="repeatItems()" [value]="tk.repeat" (valueChange)="setRepeat($event)"></tyro-ui-select>
+        </div>
+
+        <div class="td-prop">
+          <span class="td-prop-label"><i class="ri-folder-line"></i> {{ t('Project', 'Projet') }}</span>
+          <tyro-ui-select [items]="projectItems()" [value]="tk.projectId ? '' + tk.projectId : 'none'" (valueChange)="setProject($event)"></tyro-ui-select>
+        </div>
+      }
+    </div>
+
+    <!-- ── Étiquettes ──────────────────────────────────────── -->
+    @if (!tk.parentId) {
+      <div class="td-labels">
+        @for (l of tk.labels; track l.id) {
+          <span class="tk-label" [class]="'tk-label nt-c-' + l.color">
+            {{ l.name }}
+            <button type="button" class="td-label-x" (click)="toggleLabel(l.id)" [attr.aria-label]="t('Remove label', 'Retirer l\'étiquette')"><i class="ri-close-line"></i></button>
+          </span>
+        }
+        <span class="td-label-wrap">
+          <button type="button" class="td-chip td-label-btn" (click)="labelMenu.set(!labelMenu()); labelSearch.set('')">
+            <i class="ri-price-tag-3-line"></i> {{ tk.labels.length ? t('Edit', 'Modifier') : t('Add a label', 'Ajouter une étiquette') }}
+          </button>
+          @if (labelMenu()) {
+            <div class="nt-popover td-label-menu">
+              <input class="td-label-search" type="text" [value]="labelSearch()" [maxLength]="LIMITS.LABEL_NAME_MAX"
+                     [placeholder]="t('Search or create', 'Rechercher ou créer')"
+                     (input)="labelSearch.set($any($event.target).value)" (keydown.enter)="createLabel()">
+              <ul>
+                @for (l of filteredLabels(); track l.id) {
+                  <li>
+                    <button type="button" class="td-label-opt" (click)="toggleLabel(l.id)"
+                            [disabled]="!labelIds().includes(l.id) && labelIds().length >= LIMITS.LABELS_PER_TASK">
+                      <span [class]="'tk-dot nt-c-' + l.color"></span>
+                      <span class="td-label-name">{{ l.name }}</span>
+                      @if (labelIds().includes(l.id)) { <i class="ri-check-line"></i> }
+                    </button>
+                  </li>
+                }
+              </ul>
+              @if (canCreateLabel()) {
+                <button type="button" class="td-label-create" (click)="createLabel()">
+                  <i class="ri-add-line"></i> {{ t('Create', 'Créer') }} « {{ labelSearch().trim() }} »
+                </button>
+              }
+            </div>
+          }
+        </span>
+      </div>
+    }
+
+    <!-- ── Sous-tâches ─────────────────────────────────────── -->
+    @if (!tk.parentId) {
+      <div class="td-subs">
+        <div class="td-subs-head">
+          <strong>{{ t('Subtasks', 'Sous-tâches') }}</strong>
+          @if (subtasks().length) { <span>{{ doneSubtasks() }}/{{ subtasks().length }}</span> }
+        </div>
+        @if (subtasks().length) {
+          <div class="td-subs-bar"><span [style.width.%]="doneSubtasks() / subtasks().length * 100"></span></div>
+        }
+        <ul class="td-subs-list">
+          @for (s of subtasks(); track s.id) {
+            <li class="td-sub">
+              <button type="button" class="tk-check" [class.is-done]="s.isDone" (click)="toggleSubtask(s)"
+                      [attr.aria-label]="t('Done', 'Terminée')"><i class="ri-check-line"></i></button>
+              <input class="tk-bare" [class.is-done]="s.isDone" type="text" [value]="s.title" [maxLength]="LIMITS.TITLE_MAX"
+                     (input)="onSubtaskTitle(s, $event)">
+              <button type="button" class="nt-icon-btn td-small td-sub-del" (click)="deleteSubtask(s)" [attr.title]="t('Delete', 'Supprimer')">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </li>
+          }
+        </ul>
+        @if (subtasks().length < LIMITS.SUBTASKS_MAX && !loadingSubtasks()) {
+          <label class="td-sub-add">
+            <i class="ri-add-line"></i>
+            <input #sub class="tk-bare" type="text" [maxLength]="LIMITS.TITLE_MAX" [placeholder]="t('Add a subtask', 'Ajouter une sous-tâche')"
+                   (keydown.enter)="addSubtask(sub)">
+          </label>
+        }
+      </div>
+    }
+
+    <!-- ── Pied ────────────────────────────────────────────── -->
+    <footer class="td-foot">
+      <span>{{ t('Created on', 'Créée le') }} {{ createdAt() }}</span>
+      <button type="button" class="td-delete" (click)="remove()"><i class="ri-delete-bin-line"></i> {{ t('Delete', 'Supprimer') }}</button>
+    </footer>
+  </section>
+</div>

@@ -1,0 +1,61 @@
+<tyro-ui-page-header [label]="lang() === 'en' ? 'Customer area' : 'Espace client'" [title]="lang() === 'en' ? 'Servers' : 'Serveurs'">
+  {{ lang() === 'en'
+    ? 'The servers Tyrolium hosts for you and their status.'
+    : 'Les serveurs que Tyrolium héberge pour vous et leur état.' }}
+</tyro-ui-page-header>
+
+<div class="cl-page">
+
+  <div class="cl-toolbar">
+    <tyro-ui-select class="cl-filter" [items]="statusItems()" [value]="status()" [disabled]="loading()" (valueChange)="onStatus($event)"></tyro-ui-select>
+  </div>
+
+  @if (error(); as e) {
+    <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert>
+  } @else if (loading()) {
+    <tyro-ui-skeleton height="52px" borderRadius="12px" [count]="4"></tyro-ui-skeleton>
+  } @else if (servers().length === 0) {
+    <div class="cl-empty">
+      <i class="ri-server-line"></i>
+      <strong>{{ lang() === 'en' ? 'No servers' : 'Aucun serveur' }}</strong>
+      <span>
+        @if (status()) {
+          {{ lang() === 'en' ? 'No server matches this status.' : 'Aucun serveur ne correspond à ce statut.' }}
+        } @else {
+          {{ lang() === 'en' ? 'The servers hosted for you will appear here.' : 'Les serveurs hébergés pour vous apparaîtront ici.' }}
+        }
+      </span>
+    </div>
+  } @else {
+    <tyro-ui-data-table [columns]="columns" [data]="servers()" [paginated]="servers().length > 10" [pageSize]="10">
+      <ng-template tyroCol="name" let-row>
+        <span class="sv-name">
+          <strong>{{ $any(row).alias || $any(row).name }}</strong>
+          <small>{{ $any(row).alias ? $any(row).name + ' · ' : '' }}{{ $any(row).hostname ?? '' }}</small>
+        </span>
+      </ng-template>
+      <ng-template tyroCol="type" let-row>
+        {{ $any(row).type ? $any(row).type.name : '—' }}
+      </ng-template>
+      <ng-template tyroCol="product" let-row>
+        @if ($any(row).product; as p) {
+          <span class="sv-name">
+            <strong>{{ p.displayName }}</strong>
+            <small>{{ specs(p) }}</small>
+          </span>
+        } @else { — }
+      </ng-template>
+      <ng-template tyroCol="location" let-row>
+        {{ $any(row).location ?? '—' }}
+      </ng-template>
+      <ng-template tyroCol="status" let-row>
+        @let st = statusOf($any(row).status);
+        <tyro-ui-chip size="sm" [variant]="st.variant" [icon]="st.icon">{{ st.label }}</tyro-ui-chip>
+      </ng-template>
+      <ng-template tyroCol="startedAt" let-row>
+        {{ formatDate($any(row).startedAt, lang()) }}
+      </ng-template>
+    </tyro-ui-data-table>
+  }
+
+</div>

@@ -5,7 +5,6 @@ import {
   TyroUiLangService, TyroUiPageHeader, TyroUiSnackbarService, TyroUiTextField,
 } from 'tyrolium-ui';
 import { apiAsset, apiErrorMessage, IApiResponse, IS_DEV } from '../../config/api';
-import { FAKE_LINKED_SERVICES } from '../../data/fake-data';
 import {
   AccountService, AVATAR_MAX_BYTES, AVATAR_TYPES, DISPLAY_NAME_MAX, MAX_EMAILS, PASSWORD_MIN, USERNAME_MAX, USERNAME_MIN,
 } from '../../services/account.service';
@@ -30,7 +29,6 @@ export class Account implements OnInit {
 
   readonly IS_DEV      = IS_DEV;
   readonly MAX_EMAILS  = MAX_EMAILS;
-  readonly services    = FAKE_LINKED_SERVICES;
 
   readonly me     = this.auth.me;
   readonly avatar = computed(() => apiAsset(this.me()?.pp));

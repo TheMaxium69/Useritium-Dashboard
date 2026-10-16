@@ -1,0 +1,58 @@
+<tyro-ui-page-header [label]="lang() === 'en' ? 'Customer area' : 'Espace client'" [title]="lang() === 'en' ? 'Services' : 'Prestations'">
+  {{ lang() === 'en'
+    ? 'Follow the progress of the services Tyrolium carries out for you.'
+    : 'Suivez l\'avancement des prestations que Tyrolium réalise pour vous.' }}
+</tyro-ui-page-header>
+
+<div class="cl-page">
+
+  <div class="cl-toolbar">
+    <tyro-ui-select class="cl-filter" [items]="statusItems()" [value]="status()" [disabled]="loading()" (valueChange)="onStatus($event)"></tyro-ui-select>
+  </div>
+
+  @if (error(); as e) {
+    <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert>
+  } @else if (loading()) {
+    <div class="cl-grid">
+      @for (i of [1, 2, 3]; track i) { <tyro-ui-skeleton height="190px" borderRadius="16px"></tyro-ui-skeleton> }
+    </div>
+  } @else if (prestations().length === 0) {
+    <div class="cl-empty">
+      <i class="ri-briefcase-4-line"></i>
+      <strong>{{ lang() === 'en' ? 'No services' : 'Aucune prestation' }}</strong>
+      <span>
+        @if (status()) {
+          {{ lang() === 'en' ? 'No service matches this status.' : 'Aucune prestation ne correspond à ce statut.' }}
+        } @else {
+          {{ lang() === 'en' ? 'Your services with Tyrolium will appear here.' : 'Vos prestations avec Tyrolium apparaîtront ici.' }}
+        }
+      </span>
+    </div>
+  } @else {
+    <div class="cl-grid">
+      @for (p of prestations(); track p.id) {
+        @let st = statusOf(p.status);
+        <tyro-ui-bento-card [id]="'prestation-' + p.id" [class.cl-focus]="p.id === focusId()" icon="ri-briefcase-4-line" [label]="p.offre?.tagName ?? ('#' + p.id)"
+                            [title]="p.offre?.displayName ?? (lang() === 'en' ? 'Service' : 'Prestation') + ' #' + p.id">
+          <div class="cl-card">
+            <div class="cl-row">
+              <tyro-ui-chip size="sm" [variant]="st.variant" [icon]="st.icon">{{ st.label }}</tyro-ui-chip>
+              <span class="cl-price">{{ formatPrice(p.price, lang()) }}</span>
+            </div>
+
+            @if (p.offre?.description) { <p class="cl-desc">{{ p.offre!.description }}</p> }
+
+            <tyro-ui-progress-bar variant="gradient" [value]="p.progress" [showLabel]="true"
+                                  [label]="lang() === 'en' ? 'Progress' : 'Avancement'"></tyro-ui-progress-bar>
+
+            <dl class="cl-dates">
+              <div><dt>{{ lang() === 'en' ? 'Started' : 'Début' }}</dt><dd>{{ formatDate(p.startedAt, lang()) }}</dd></div>
+              <div><dt>{{ lang() === 'en' ? 'Ended' : 'Fin' }}</dt><dd>{{ formatDate(p.endedAt, lang()) }}</dd></div>
+            </dl>
+          </div>
+        </tyro-ui-bento-card>
+      }
+    </div>
+  }
+
+</div>

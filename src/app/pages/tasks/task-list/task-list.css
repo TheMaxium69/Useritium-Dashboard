@@ -1,0 +1,112 @@
+.tl {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.tl-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--dash-text);
+}
+
+.tl-title i { color: var(--dash-text-2); font-size: 1.2rem; }
+
+.tl-tools {
+  flex: 1 1 360px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.tl-search { flex: 1 1 160px; max-width: 260px; }
+.tl-sort { flex: 0 0 180px; }
+
+.tl-kbd {
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid var(--dash-border);
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--dash-text-muted);
+}
+
+.tl-group {
+  margin: 0.5rem 0 -0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--dash-text);
+}
+
+.tl-group::first-letter { text-transform: uppercase; }
+
+.tl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tl-list li { position: relative; }
+.tl-list li[draggable="true"] { cursor: grab; }
+.tl-list li.is-dragging { opacity: 0.4; }
+
+/* Indicateur de dépôt. */
+.tl-list li.drop-before::before,
+.tl-list li.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--dash-accent);
+}
+
+.tl-list li.drop-before::before { top: -5px; }
+.tl-list li.drop-after::after { bottom: -5px; }
+
+.tl-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--dash-text-muted);
+}
+
+.tl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3.5rem 1rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--dash-text-2);
+}
+
+.tl-empty i { font-size: 3.5rem; line-height: 1; color: var(--dash-text-muted); opacity: 0.6; }
+.tl-empty strong { font-size: 1.05rem; color: var(--dash-text); }
+
+@media (max-width: 600px) {
+  .tl-tools { flex-wrap: wrap; }
+  .tl-search, .tl-sort { flex: 1 1 100%; max-width: none; }
+  .tl-kbd { display: none; }
+}

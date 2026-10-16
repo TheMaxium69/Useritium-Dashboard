@@ -1,6 +1,6 @@
 @if (me(); as m) {
 
-<tyro-ui-page-header [label]="lang() === 'en' ? 'Account' : 'Compte'" [title]="lang() === 'en' ? 'My profile' : 'Mon profil'"></tyro-ui-page-header>
+<tyro-ui-page-header [label]="lang() === 'en' ? 'Settings' : 'Paramètres'" [title]="lang() === 'en' ? 'My account' : 'Mon compte'"></tyro-ui-page-header>
 
 <div class="acc-page">
 
@@ -240,24 +240,6 @@
 
   </div>
 
-  <!-- ── Services liés (données de démonstration, route API à venir) ── -->
-  <tyro-ui-bento-card icon="ri-links-line" [label]="lang() === 'en' ? 'Account' : 'Compte'" [title]="lang() === 'en' ? 'Linked services' : 'Services liés'">
-    @if (services.length > 0) {
-      @for (svc of services; track svc.service) {
-        <div class="acc-service">
-          <img [src]="svc.image" [alt]="svc.service" class="acc-service-img">
-          <div class="acc-service-info">
-            <span class="acc-service-name">{{ svc.service }}</span>
-            <span class="acc-hint">{{ svc.username }}</span>
-          </div>
-          <span class="acc-hint">{{ lang() === 'en' ? 'Linked on' : 'Lié le' }} {{ svc.linkedAt }}</span>
-        </div>
-      }
-    } @else {
-      <p class="acc-hint">{{ lang() === 'en' ? 'Your account is not linked to any service.' : 'Votre compte n\'est lié à aucun service.' }}</p>
-    }
-  </tyro-ui-bento-card>
-
   <!-- ── Suppression du compte ─────────────────────────── -->
   <tyro-ui-bento-card icon="ri-error-warning-line" [label]="lang() === 'en' ? 'Danger zone' : 'Zone de danger'" [title]="lang() === 'en' ? 'Delete my account' : 'Supprimer mon compte'">
     @if (isInterne()) {
@@ -272,8 +254,8 @@
       <form class="acc-stack-form" (submit)="deleteAccount($event)">
         <p class="acc-hint">
           {{ lang() === 'en'
-            ? 'Your account, e-mails and picture will be permanently erased and your username will become available again. Billing data for your services is kept by Tyrolium under the name "Deleted account". Not possible while you still have ongoing services or servers.'
-            : 'Votre compte, vos emails et votre photo seront effacés définitivement et votre pseudo redeviendra disponible. Les données de facturation de vos services sont conservées par Tyrolium sous le nom « Compte supprimé ». Impossible tant que vous avez des prestations ou des serveurs en cours.' }}
+            ? 'Your account, e-mails, picture, notes, tasks and projects will be permanently erased and your username will become available again. Billing data for your services is kept by Tyrolium under the name "Deleted account". Not possible while you still have ongoing services or servers.'
+            : 'Votre compte, vos emails, votre photo, vos notes, vos tâches et vos projets seront effacés définitivement et votre pseudo redeviendra disponible. Les données de facturation de vos services sont conservées par Tyrolium sous le nom « Compte supprimé ». Impossible tant que vous avez des prestations ou des serveurs en cours.' }}
         </p>
         <tyro-ui-text-field
           type="password"

@@ -1,59 +1,143 @@
-<!-- User greeting card -->
-<div class="home-greeting dash-card" routerLink="/account">
-  <img [src]="avatarUrl" [alt]="user.displayname" class="greeting-avatar">
-  <div class="greeting-info">
-    <h2 class="greeting-name">Bonjour, {{ user.displayname || user.username }}</h2>
-    <p class="greeting-email">{{ user.email }}</p>
-    <span class="greeting-since">Membre depuis {{ user.memberSince }}</span>
+@if (me(); as m) {
+
+<div class="hm-page">
+
+  <!-- ── Bienvenue ───────────────────────────────────────── -->
+  <section class="hm-hero">
+    <div class="hm-hero-glow" aria-hidden="true"></div>
+    <tyro-ui-avatar class="hm-hero-avatar" [src]="avatar()" [name]="name()" size="lg"></tyro-ui-avatar>
+    <div class="hm-hero-text">
+      <span class="hm-hero-date">{{ today() }}</span>
+      <h1 class="hm-hero-title">{{ greeting() }}, {{ name() }}</h1>
+      <p class="hm-hero-sub">
+        {{ lang() === 'en'
+          ? 'Here is an overview of your Useritium account and of everything Tyrolium manages for you.'
+          : 'Voici l\'essentiel de votre compte Useritium et de tout ce que Tyrolium gère pour vous.' }}
+      </p>
+    </div>
+    <a class="hm-hero-cta" routerLink="/account">
+      <i class="ri-user-settings-line"></i>
+      {{ lang() === 'en' ? 'My account' : 'Mon compte' }}
+    </a>
+  </section>
+
+  @if (failed()) {
+    <tyro-ui-alert type="warning" [closable]="false"
+      [message]="lang() === 'en' ? 'Part of your data could not be loaded. Try again in a moment.' : 'Une partie de vos données n\'a pas pu être chargée. Réessayez dans un instant.'">
+    </tyro-ui-alert>
+  }
+
+  <!-- ── Chiffres clés ───────────────────────────────────── -->
+  <section class="hm-stats">
+    @if (loading()) {
+      @for (i of [1, 2, 3]; track i) { <tyro-ui-skeleton height="150px" borderRadius="18px"></tyro-ui-skeleton> }
+    } @else {
+      <tyro-ui-button-bento [short]="true" [gradient]="true" icon="ri-briefcase-4-line" link="/prestations"
+        [label]="'' + ongoingCount()"
+        [sublabel]="lang() === 'en' ? (ongoingCount() === 1 ? 'Ongoing service' : 'Ongoing services') : (ongoingCount() > 1 ? 'Prestations en cours' : 'Prestation en cours')">
+      </tyro-ui-button-bento>
+      <tyro-ui-button-bento [short]="true" [gradient]="true" icon="ri-server-line" link="/servers"
+        [label]="onlineCount() + ' / ' + serverCount()"
+        [sublabel]="lang() === 'en' ? 'Servers online' : 'Serveurs en ligne'">
+      </tyro-ui-button-bento>
+      <tyro-ui-button-bento [short]="true" [gradient]="true" icon="ri-global-line" link="/web-sites"
+        [label]="'' + siteCount()"
+        [sublabel]="lang() === 'en' ? (siteCount() === 1 ? 'Website' : 'Websites') : (siteCount() > 1 ? 'Sites web' : 'Site web')">
+      </tyro-ui-button-bento>
+    }
+  </section>
+
+  <div class="hm-grid">
+
+    <!-- ── À surveiller ──────────────────────────────────── -->
+    <tyro-ui-bento-card icon="ri-radar-line" [label]="lang() === 'en' ? 'Alerts' : 'Alertes'" [title]="lang() === 'en' ? 'To keep an eye on' : 'À surveiller'">
+      @if (loading()) {
+        <tyro-ui-skeleton height="52px" borderRadius="12px" [count]="3"></tyro-ui-skeleton>
+      } @else if (alerts().length === 0) {
+        <div class="hm-ok">
+          <span class="hm-ok-icon"><i class="ri-shield-check-line"></i></span>
+          <strong>{{ lang() === 'en' ? 'All good' : 'Tout est en ordre' }}</strong>
+          <span>{{ lang() === 'en' ? 'No deadline or incident to report.' : 'Aucune échéance ni incident à signaler.' }}</span>
+        </div>
+      } @else {
+        <ul class="hm-list">
+          @for (a of alerts(); track $index) {
+            <li>
+              <a class="hm-item" [routerLink]="a.link">
+                <span class="hm-item-icon"><i [class]="a.icon"></i></span>
+                <span class="hm-item-main">
+                  <strong>{{ a.title }}</strong>
+                  <small>{{ a.detail }}</small>
+                </span>
+                <tyro-ui-chip size="sm" [variant]="a.variant">{{ a.chip }}</tyro-ui-chip>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </tyro-ui-bento-card>
+
+    <!-- ── Prestations en cours ──────────────────────────── -->
+    <tyro-ui-bento-card icon="ri-briefcase-4-line" [label]="lang() === 'en' ? 'Progress' : 'Avancement'" [title]="lang() === 'en' ? 'Ongoing services' : 'Prestations en cours'">
+      <a tyro-header-action class="hm-more" routerLink="/prestations">
+        {{ lang() === 'en' ? 'See all' : 'Tout voir' }} <i class="ri-arrow-right-s-line"></i>
+      </a>
+      @if (loading()) {
+        <tyro-ui-skeleton height="52px" borderRadius="12px" [count]="3"></tyro-ui-skeleton>
+      } @else if (ongoing().length === 0) {
+        <div class="hm-ok">
+          <span class="hm-ok-icon hm-ok-icon--muted"><i class="ri-briefcase-4-line"></i></span>
+          <strong>{{ lang() === 'en' ? 'No ongoing service' : 'Aucune prestation en cours' }}</strong>
+          <span>{{ lang() === 'en' ? 'Your next projects with Tyrolium will show up here.' : 'Vos prochains projets avec Tyrolium apparaîtront ici.' }}</span>
+        </div>
+      } @else {
+        <ul class="hm-list">
+          @for (p of ongoing(); track p.id) {
+            <li>
+              <a class="hm-progress" routerLink="/prestations" [queryParams]="{ id: p.id }">
+                <span class="hm-progress-head">
+                  <strong>{{ p.offre?.displayName ?? (lang() === 'en' ? 'Service' : 'Prestation') + ' #' + p.id }}</strong>
+                  @if (p.status === 'pending') {
+                    <tyro-ui-chip size="sm" variant="warning">{{ lang() === 'en' ? 'Pending' : 'En attente' }}</tyro-ui-chip>
+                  } @else {
+                    <span class="hm-progress-value">{{ p.progress }}%</span>
+                  }
+                </span>
+                <tyro-ui-progress-bar variant="gradient" [value]="p.progress" height="6px"></tyro-ui-progress-bar>
+                <small>{{ lang() === 'en' ? 'Started' : 'Débutée le' }} {{ formatDate(p.startedAt, lang()) }}</small>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </tyro-ui-bento-card>
+
   </div>
-  <i class="ri-arrow-right-s-line greeting-arrow"></i>
+
+  <!-- ── Mon compte ──────────────────────────────────────── -->
+  <tyro-ui-bento-card icon="ri-shield-user-line" label="Useritium" [title]="lang() === 'en' ? 'My account' : 'Mon compte'">
+    <div class="hm-account">
+      <div class="hm-account-info">
+        <span class="hm-account-row"><i class="ri-at-line"></i> {{ m.username }}</span>
+        @if (defaultEmail(); as e) {
+          <span class="hm-account-row">
+            <i class="ri-mail-line"></i> {{ e.email }}
+            @if (e.isVerified) {
+              <tyro-ui-chip size="sm" variant="success" icon="ri-checkbox-circle-line">{{ lang() === 'en' ? 'Verified' : 'Vérifié' }}</tyro-ui-chip>
+            } @else {
+              <tyro-ui-chip size="sm" variant="warning" icon="ri-error-warning-line">{{ lang() === 'en' ? 'Not verified' : 'Non vérifié' }}</tyro-ui-chip>
+            }
+          </span>
+        }
+      </div>
+      <div class="hm-shortcuts">
+        <a class="hm-shortcut" routerLink="/account"><i class="ri-user-line"></i>{{ lang() === 'en' ? 'Profile' : 'Profil' }}</a>
+        <a class="hm-shortcut" routerLink="/account"><i class="ri-mail-settings-line"></i>{{ lang() === 'en' ? 'E-mails' : 'Emails' }}</a>
+        <a class="hm-shortcut" routerLink="/account"><i class="ri-lock-password-line"></i>{{ lang() === 'en' ? 'Password' : 'Mot de passe' }}</a>
+      </div>
+    </div>
+  </tyro-ui-bento-card>
+
 </div>
 
-<!-- Quick shortcuts -->
-<h3 class="dash-section-title" style="margin-top: 2rem">Raccourcis</h3>
-<div class="shortcuts-grid">
-  <a routerLink="/services/tyroserv" class="shortcut-card dash-card">
-    <img src="assets/tyrolium-ui/projects/TyroServ.png" alt="TyroServ" class="shortcut-img">
-    <span class="shortcut-label">TyroServ</span>
-  </a>
-  <a routerLink="/products/prestations" class="shortcut-card dash-card">
-    <i class="ri-hand-coin-line shortcut-icon"></i>
-    <span class="shortcut-label">Prestations</span>
-    <span class="shortcut-count">{{ prestations.length }}</span>
-  </a>
-  <a routerLink="/products/servers" class="shortcut-card dash-card">
-    <i class="ri-server-line shortcut-icon"></i>
-    <span class="shortcut-label">Serveurs</span>
-    <span class="shortcut-count">{{ servers.length }}</span>
-  </a>
-  <a routerLink="/workspace/messages" class="shortcut-card dash-card">
-    <i class="ri-mail-line shortcut-icon"></i>
-    <span class="shortcut-label">Messages</span>
-    <span class="shortcut-count badge">2</span>
-  </a>
-</div>
-
-<!-- Products overview -->
-@if (hasProducts) {
-  <h3 class="dash-section-title">Vos produits</h3>
-
-  @for (presta of prestations; track presta.id) {
-    <a class="product-row dash-card" routerLink="/products/prestations">
-      <span class="status-dot" [style.background]="presta.progresseColor"></span>
-      <span class="product-title" [style.color]="presta.progresseColor">{{ presta.title }}</span>
-      <span class="product-sub">{{ presta.subTitle }}</span>
-      <span class="product-type">Prestation</span>
-      <i class="ri-arrow-right-s-line product-arrow"></i>
-    </a>
-  }
-
-  @for (server of servers; track server.id) {
-    <a class="product-row dash-card" routerLink="/products/servers">
-      <span class="status-dot" [style.background]="server.progresseColor"></span>
-      <span class="product-title" [style.color]="server.progresseColor">{{ server.type }} n°{{ server.numero }}</span>
-      <span class="product-sub">{{ server.ip }}</span>
-      <span class="product-type">Serveur</span>
-      <i class="ri-arrow-right-s-line product-arrow"></i>
-    </a>
-  }
 }

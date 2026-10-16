@@ -1,0 +1,224 @@
+@if (error(); as e) {
+  <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert>
+} @else if (loading() || !project()) {
+  <div class="kb-columns">
+    @for (i of [1, 2, 3]; track i) { <tyro-ui-skeleton class="kb-skel" height="320px" borderRadius="16px"></tyro-ui-skeleton> }
+  </div>
+} @else {
+  @let p = project()!;
+
+  <!-- ── En-tête du projet ─────────────────────────────────── -->
+  <header class="kb-head">
+    <span [class]="'tk-dot kb-head-dot nt-c-' + p.color"></span>
+    @if (renamingProject()) {
+      <input #pname class="tk-bare kb-head-input" type="text" [value]="p.name" [maxLength]="LIMITS.PROJECT_NAME_MAX" autofocus
+             (keydown.enter)="pname.blur()" (keydown.escape)="renamingProject.set(false)" (blur)="renameProject(pname)">
+    } @else {
+      <h2 class="kb-head-title" (dblclick)="renamingProject.set(true)" [attr.title]="t('Double-click to rename', 'Double-cliquez pour renommer')">{{ p.name }}</h2>
+    }
+    <span class="kb-head-count">{{ counts().open }} {{ t('open', counts().open > 1 ? 'ouvertes' : 'ouverte') }} · {{ counts().done }} {{ t('done', counts().done > 1 ? 'terminées' : 'terminée') }}</span>
+
+    <span class="kb-menu">
+      <button type="button" class="nt-icon-btn kb-menu-btn" (click)="toggleMenu('project', $event)" [attr.title]="t('Project options', 'Options du projet')">
+        <i class="ri-more-2-fill"></i>
+      </button>
+      @if (menu() === 'project') {
+        <div class="nt-popover kb-popover kb-popover--floating" appPortal [style.top.px]="menuPos().top" [style.left.px]="menuPos().left">
+          <button type="button" class="kb-item" (click)="menu.set(null); renamingProject.set(true)"><i class="ri-pencil-line"></i>{{ t('Rename', 'Renommer') }}</button>
+          <div class="kb-sep"></div>
+          <span class="kb-sub">{{ t('Colour', 'Couleur') }}</span>
+          <app-color-palette [value]="p.color" (picked)="setProjectColor($event)"></app-color-palette>
+          <div class="kb-sep"></div>
+          <button type="button" class="kb-item" (click)="archiveProject()"><i class="ri-archive-line"></i>{{ t('Archive the project', 'Archiver le projet') }}</button>
+          <button type="button" class="kb-item is-danger" (click)="askDeleteProject()"><i class="ri-delete-bin-line"></i>{{ t('Delete the project', 'Supprimer le projet') }}</button>
+        </div>
+      }
+    </span>
+  </header>
+
+  <!-- ── Colonnes ────────────────────────────────────────── -->
+  <div class="kb-columns" (dragend)="onDragEnd()">
+    @for (col of columns(); track col.id; let ci = $index) {
+      <section class="kb-col" [class]="'kb-col nt-c-' + col.color" [class.is-drop]="drop()?.col === col.id"
+               (dragover)="onColumnOver($event, col)" (drop)="onDrop($event)">
+
+        <header class="kb-col-head">
+          @if (col.isDone) { <i class="ri-checkbox-circle-fill kb-col-done" [attr.title]="t('Done column', 'Colonne terminée')"></i> }
+          @if (renamingColumn() === col.id) {
+            <input #cname class="tk-bare kb-col-input" type="text" [value]="col.name" [maxLength]="LIMITS.COLUMN_NAME_MAX" autofocus
+                   (keydown.enter)="cname.blur()" (keydown.escape)="renamingColumn.set(null)" (blur)="renameColumn(col, cname)">
+          } @else {
+            <h3 class="kb-col-title" (dblclick)="renamingColumn.set(col.id)">{{ col.name }}</h3>
+          }
+          <span class="kb-col-count" [class.is-over]="col.wipLimit !== null && col.tasks.length > col.wipLimit"
+                [attr.title]="col.wipLimit !== null ? t('Work-in-progress limit', 'Limite de cartes en cours') : null">
+            {{ col.tasks.length }}@if (col.wipLimit !== null) {/{{ col.wipLimit }}}
+          </span>
+
+          <span class="kb-menu">
+            <button type="button" class="nt-icon-btn kb-menu-btn" (click)="toggleMenu('col-' + col.id, $event)" [attr.title]="t('Column options', 'Options de la colonne')">
+              <i class="ri-more-fill"></i>
+            </button>
+            @if (menu() === 'col-' + col.id) {
+              <div class="nt-popover kb-popover kb-popover--floating kb-col-menu" appPortal [style.top.px]="menuPos().top" [style.left.px]="menuPos().left">
+                <button type="button" class="kb-item" (click)="menu.set(null); renamingColumn.set(col.id)"><i class="ri-pencil-line"></i>{{ t('Rename', 'Renommer') }}</button>
+                <div class="kb-sep"></div>
+                <span class="kb-sub">{{ t('Colour', 'Couleur') }}</span>
+                <app-color-palette [value]="col.color" (picked)="saveColumn(col, { color: $event })"></app-color-palette>
+                <div class="kb-sep"></div>
+                <label class="kb-field">
+                  <span>{{ t('Card limit', 'Limite de cartes') }}</span>
+                  <input #wip type="number" min="1" max="999" [value]="col.wipLimit ?? ''" [placeholder]="t('None', 'Aucune')"
+                         (change)="setWip(col, wip.value)" (keydown.enter)="setWip(col, wip.value)">
+                </label>
+                <label class="kb-field kb-field--check">
+                  <input type="checkbox" [checked]="col.isDone" (change)="saveColumn(col, { isDone: $any($event.target).checked })">
+                  <span>{{ t('Done column', 'Colonne « terminée »') }}<small>{{ t('Cards dropped here are completed.', 'Les cartes déposées ici sont terminées.') }}</small></span>
+                </label>
+                <div class="kb-sep"></div>
+                <div class="kb-row">
+                  <button type="button" class="kb-item" [disabled]="ci === 0" (click)="moveColumn(col, -1)"><i class="ri-arrow-left-line"></i>{{ t('Left', 'Gauche') }}</button>
+                  <button type="button" class="kb-item" [disabled]="ci === columns().length - 1" (click)="moveColumn(col, 1)"><i class="ri-arrow-right-line"></i>{{ t('Right', 'Droite') }}</button>
+                </div>
+                <button type="button" class="kb-item is-danger" (click)="askDeleteColumn(col)"><i class="ri-delete-bin-line"></i>{{ t('Delete the column', 'Supprimer la colonne') }}</button>
+              </div>
+            }
+          </span>
+        </header>
+
+        <ul class="kb-cards">
+          @for (card of col.tasks; track card.id; let i = $index) {
+            <li class="kb-card-wrap" [class.drop-before]="isDropAt(col, i)" [class.drop-after]="$last && isDropAt(col, i + 1)"
+                (dragover)="onCardOver($event, col, i)">
+              @let prio = PRIORITIES[card.priority];
+              <article class="kb-card" [class.is-done]="card.isDone" [class.is-dragging]="drag()?.id === card.id" draggable="true"
+                       tabindex="0" role="button" (dragstart)="onDragStart($event, card, col)" (click)="opened.set(card)" (keydown.enter)="opened.set(card)">
+                @if (card.labels.length) {
+                  <div class="kb-card-labels">
+                    @for (l of card.labels; track l.id) { <span [class]="'tk-label nt-c-' + l.color">{{ l.name }}</span> }
+                  </div>
+                }
+                <div class="kb-card-main">
+                  <button type="button" class="tk-check" [class.is-done]="card.isDone" [style.--tk-prio]="prio.color" (click)="toggleCard(card, $event)"
+                          [attr.aria-label]="card.isDone ? t('Mark as not done', 'Marquer comme non terminée') : t('Mark as done', 'Marquer comme terminée')">
+                    <i class="ri-check-line"></i>
+                  </button>
+                  <span class="kb-card-title">{{ card.title }}</span>
+                  <span class="kb-menu kb-card-menu">
+                    <button type="button" class="nt-icon-btn kb-menu-btn" (click)="$event.stopPropagation(); toggleMenu('card-' + card.id, $event)"
+                            [attr.title]="t('Move to…', 'Déplacer vers…')"><i class="ri-arrow-left-right-line"></i></button>
+                    @if (menu() === 'card-' + card.id) {
+                      <div class="nt-popover kb-popover kb-popover--floating" appPortal [style.top.px]="menuPos().top" [style.left.px]="menuPos().left" (click)="$event.stopPropagation()">
+                        <span class="kb-sub">{{ t('Move to', 'Déplacer vers') }}</span>
+                        @for (c of columns(); track c.id) {
+                          <button type="button" class="kb-item" [disabled]="c.id === col.id" (click)="moveCardTo(card, c.id)">
+                            <i [class]="c.isDone ? 'ri-checkbox-circle-line' : 'ri-layout-column-line'"></i>{{ c.name }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </span>
+                </div>
+                @if (card.dueDate || card.subtaskCount || card.description || card.priority > 0) {
+                  <div class="tk-meta kb-card-meta">
+                    @if (card.dueDate) {
+                      <span class="tk-meta-item" [class.is-overdue]="card.isOverdue" [class.is-today]="isToday(card.dueDate) && !card.isDone">
+                        <i class="ri-calendar-line"></i> {{ due(card.dueDate) }}
+                        @if (card.repeat !== 'none') { <i class="ri-repeat-line"></i> }
+                      </span>
+                    }
+                    @if (card.description) { <span class="tk-meta-item"><i class="ri-file-text-line"></i></span> }
+                    @if (card.priority > 0) {
+                      <span class="tk-meta-item" [style.color]="prio.color"><i [class]="prio.icon"></i> {{ lang() === 'en' ? prio.en : prio.fr }}</span>
+                    }
+                    @if (card.subtaskCount) {
+                      <span class="tk-meta-item kb-card-subs">
+                        <i class="ri-node-tree"></i> {{ card.subtaskDoneCount }}/{{ card.subtaskCount }}
+                        <span class="kb-progress"><span [style.width.%]="card.subtaskDoneCount / card.subtaskCount * 100"></span></span>
+                      </span>
+                    }
+                  </div>
+                }
+              </article>
+            </li>
+          }
+        </ul>
+
+        @if (addingIn() === col.id) {
+          <div class="kb-add-form">
+            <textarea #cardInput class="kb-add-input" rows="2" autofocus [maxLength]="LIMITS.TITLE_MAX"
+                      [placeholder]="t('Card title', 'Titre de la carte')"
+                      (keydown.enter)="$event.preventDefault(); addCard(col, cardInput)" (keydown.escape)="addingIn.set(null)"></textarea>
+            <div class="kb-add-actions">
+              <tyro-ui-button size="sm" (clicked)="addCard(col, cardInput)">{{ t('Add', 'Ajouter') }}</tyro-ui-button>
+              <button type="button" class="nt-icon-btn" (click)="addingIn.set(null)" [attr.title]="t('Cancel', 'Annuler')"><i class="ri-close-line"></i></button>
+            </div>
+          </div>
+        } @else {
+          <button type="button" class="kb-add" (click)="addingIn.set(col.id)"><i class="ri-add-line"></i>{{ t('Add a card', 'Ajouter une carte') }}</button>
+        }
+      </section>
+    }
+
+    <!-- Nouvelle colonne -->
+    @if (columns().length < LIMITS.COLUMNS_MAX) {
+      <div class="kb-col kb-col--new">
+        @if (addingColumn()) {
+          <input #colInput class="kb-add-input" type="text" autofocus [maxLength]="LIMITS.COLUMN_NAME_MAX" [placeholder]="t('Column name', 'Nom de la colonne')"
+                 (keydown.enter)="addColumn(colInput)" (keydown.escape)="addingColumn.set(false)">
+          <div class="kb-add-actions">
+            <tyro-ui-button size="sm" (clicked)="addColumn(colInput)">{{ t('Add', 'Ajouter') }}</tyro-ui-button>
+            <button type="button" class="nt-icon-btn" (click)="addingColumn.set(false)" [attr.title]="t('Cancel', 'Annuler')"><i class="ri-close-line"></i></button>
+          </div>
+        } @else {
+          <button type="button" class="kb-add" (click)="addingColumn.set(true)"><i class="ri-add-line"></i>{{ t('Add a column', 'Ajouter une colonne') }}</button>
+        }
+      </div>
+    }
+  </div>
+}
+
+<!-- ── Détail d'une carte ─────────────────────────────────── -->
+@if (opened(); as card) {
+  <app-task-detail appPortal [initial]="card" (changed)="onChanged($event)" (deleted)="onClosed()" (closed)="onClosed()"></app-task-detail>
+}
+
+<!-- ── Supprimer une colonne qui contient des cartes ──────── -->
+@if (deleteColumnOf(); as col) {
+  <div class="kb-overlay" appPortal (mousedown)="$event.target === $event.currentTarget ? deleteColumnOf.set(null) : null">
+    <div class="kb-dialog" role="dialog" aria-modal="true">
+      <span class="kb-dialog-icon"><i class="ri-delete-bin-2-line"></i></span>
+      <h3>{{ t('Delete this column?', 'Supprimer cette colonne ?') }}</h3>
+      <p>{{ t(`"${col.name}" contains ${col.tasks.length} card(s). Move them to:`, `« ${col.name} » contient ${col.tasks.length} carte(s). Les déplacer vers :`) }}</p>
+      <tyro-ui-select [items]="otherColumns(col)" [value]="moveTo()" (valueChange)="moveTo.set($event)"></tyro-ui-select>
+      <div class="kb-dialog-actions">
+        <tyro-ui-button variant="lite" (clicked)="deleteColumnOf.set(null)">{{ t('Cancel', 'Annuler') }}</tyro-ui-button>
+        <tyro-ui-button icon="ri-delete-bin-line" (clicked)="deleteColumn(col, +moveTo())">{{ t('Move and delete', 'Déplacer et supprimer') }}</tyro-ui-button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Supprimer un projet qui contient des cartes ────────── -->
+@if (deleteProjectOpen()) {
+  <div class="kb-overlay" appPortal (mousedown)="$event.target === $event.currentTarget ? deleteProjectOpen.set(false) : null">
+    <div class="kb-dialog" role="dialog" aria-modal="true">
+      <span class="kb-dialog-icon"><i class="ri-delete-bin-2-line"></i></span>
+      <h3>{{ t('Delete this project?', 'Supprimer ce projet ?') }}</h3>
+      <p>{{ t(`It contains ${cardCount()} card(s). What should happen to them?`, `Il contient ${cardCount()} carte(s). Que faire de ces cartes ?`) }}</p>
+      <div class="kb-choices">
+        <button type="button" class="kb-choice" (click)="deleteProject('keep')">
+          <i class="ri-inbox-unarchive-line"></i>
+          <span><strong>{{ t('Keep them', 'Les garder') }}</strong><small>{{ t('They go back to the inbox.', 'Elles retournent dans la boîte de réception.') }}</small></span>
+        </button>
+        <button type="button" class="kb-choice is-danger" (click)="deleteProject('delete')">
+          <i class="ri-delete-bin-line"></i>
+          <span><strong>{{ t('Delete them', 'Les supprimer') }}</strong><small>{{ t('Cards and subtasks are deleted for good.', 'Cartes et sous-tâches supprimées pour de bon.') }}</small></span>
+        </button>
+      </div>
+      <div class="kb-dialog-actions">
+        <tyro-ui-button variant="lite" (clicked)="deleteProjectOpen.set(false)">{{ t('Cancel', 'Annuler') }}</tyro-ui-button>
+      </div>
+    </div>
+  </div>
+}

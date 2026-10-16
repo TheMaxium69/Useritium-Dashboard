@@ -1,0 +1,49 @@
+@let t0 = tk();
+<div class="tr" [class.is-done]="t0.isDone" tabindex="0" role="button" (click)="opened.emit()" (keydown.enter)="opened.emit()">
+  <button type="button" class="tk-check" [class.is-done]="t0.isDone" [style.--tk-prio]="prio().color" (click)="toggle($event)"
+          [attr.aria-label]="t0.isDone ? t('Mark as not done', 'Marquer comme non terminée') : t('Mark as done', 'Marquer comme terminée')">
+    <i class="ri-check-line"></i>
+  </button>
+
+  <div class="tr-main">
+    <span class="tr-title">{{ t0.title }}</span>
+    @if (t0.description) { <span class="tr-desc">{{ t0.description }}</span> }
+
+    <div class="tk-meta">
+      @if (t0.dueDate) {
+        <span class="tk-meta-item" [class.is-overdue]="t0.isOverdue" [class.is-today]="isToday() && !t0.isDone">
+          <i class="ri-calendar-line"></i> {{ due() }}
+          @if (t0.repeat !== 'none') { <i class="ri-repeat-line" [attr.title]="t('Repeats', 'Se répète')"></i> }
+        </span>
+      }
+      @if (t0.subtaskCount) {
+        <button type="button" class="tk-meta-item tr-subs-btn" (click)="expand($event)"
+                [attr.aria-expanded]="expanded()" [attr.title]="t('Show subtasks', 'Afficher les sous-tâches')">
+          <i class="ri-node-tree"></i> {{ t0.subtaskDoneCount }}/{{ t0.subtaskCount }}
+          <i [class]="expanded() ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+        </button>
+      }
+      @if (t0.description) { <span class="tk-meta-item"><i class="ri-file-text-line"></i></span> }
+      @for (l of t0.labels; track l.id) { <span [class]="'tk-label nt-c-' + l.color">{{ l.name }}</span> }
+    </div>
+
+    @if (expanded() && t0.subtasks?.length) {
+      <ul class="tr-subs">
+        @for (s of t0.subtasks; track s.id) {
+          <li>
+            <button type="button" class="tk-check" [class.is-done]="s.isDone" (click)="toggleSub($event, s)"
+                    [attr.aria-label]="t('Done', 'Terminée')"><i class="ri-check-line"></i></button>
+            <span [class.is-done]="s.isDone">{{ s.title }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (showProject && project(); as p) {
+    <span class="tr-project"><span [class]="'tk-dot nt-c-' + p.color"></span>{{ p.name }}</span>
+  }
+  @if (t0.priority > 0) {
+    <i [class]="prio().icon + ' tr-prio'" [style.color]="prio().color" [attr.title]="lang() === 'en' ? prio().en : prio().fr"></i>
+  }
+</div>

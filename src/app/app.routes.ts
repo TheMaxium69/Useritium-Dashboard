@@ -3,15 +3,13 @@ import { TyroUiNotFound } from 'tyrolium-ui';
 
 import { Home }           from './pages/home/home';
 import { Account }        from './pages/account/account';
-import { Messages }       from './pages/workspace/messages/messages';
-import { Notes }          from './pages/workspace/notes/notes';
-import { Documents }      from './pages/workspace/documents/documents';
-import { Cloud }          from './pages/workspace/cloud/cloud';
-import { Prestations }    from './pages/products/prestations/prestations';
-import { Servers }        from './pages/products/servers/servers';
-import { Games }          from './pages/products/games/games';
-import { Tyroserv }       from './pages/services/tyroserv/tyroserv';
-import { Gamenium }       from './pages/services/gamenium/gamenium';
+import { Prestations }    from './pages/prestations/prestations';
+import { Servers }        from './pages/servers/servers';
+import { WebSites }       from './pages/web-sites/web-sites';
+import { Notes }          from './pages/notes/notes';
+import { Tasks }          from './pages/tasks/tasks';
+import { Cloud }          from './pages/cloud/cloud';
+import { Billing }        from './pages/billing/billing';
 import { Register }       from './pages/auth/register/register';
 import { ForgotPassword } from './pages/auth/forgot-password/forgot-password';
 import { ResetPassword }  from './pages/auth/reset-password/reset-password';
@@ -21,17 +19,21 @@ import { VerifyEmail }    from './pages/auth/verify-email/verify-email';
 export const PUBLIC_PATHS = ['/register', '/forgot-password', '/reset-password', '/verify-email'];
 
 export const routes: Routes = [
-  { path: '',                     component: Home },
+  { path: '',                     component: Home, pathMatch: 'full' },
   { path: 'account',              component: Account },
-  { path: 'workspace/messages',   component: Messages },
-  { path: 'workspace/notes',      component: Notes },
-  { path: 'workspace/documents',  component: Documents },
-  { path: 'workspace/cloud',      component: Cloud },
-  { path: 'products/prestations', component: Prestations },
-  { path: 'products/servers',     component: Servers },
-  { path: 'products/games',       component: Games },
-  { path: 'services/tyroserv',    component: Tyroserv },
-  { path: 'services/gamenium',    component: Gamenium },
+  { path: 'billing',              component: Billing },
+  { path: 'cloud',                component: Cloud },
+  { path: 'prestations',          component: Prestations },
+  { path: 'servers',              component: Servers },
+  { path: 'web-sites',            component: WebSites },
+  { path: 'notes',                component: Notes },
+  { path: 'tasks',                component: Tasks, data: { view: 'inbox' } },
+  { path: 'tasks/today',          component: Tasks, data: { view: 'today' } },
+  { path: 'tasks/upcoming',       component: Tasks, data: { view: 'upcoming' } },
+  { path: 'tasks/overdue',        component: Tasks, data: { view: 'overdue' } },
+  { path: 'tasks/done',           component: Tasks, data: { view: 'done' } },
+  { path: 'tasks/label/:id',      component: Tasks, data: { view: 'label' } },
+  { path: 'tasks/project/:id',    component: Tasks, data: { view: 'project' } },
 
   { path: 'register',             component: Register },
   { path: 'forgot-password',      component: ForgotPassword },

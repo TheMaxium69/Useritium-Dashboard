@@ -1,0 +1,66 @@
+<div class="tl">
+
+  <header class="tl-head">
+    <h2 class="tl-title"><i [class]="icon()"></i> {{ title() }}</h2>
+    <div class="tl-tools">
+      <tyro-ui-text-field class="tl-search" icon="ri-search-line" [value]="search()" [placeholder]="t('Search', 'Rechercher')"
+                          (valueChange)="onSearch($event)"></tyro-ui-text-field>
+      @if (view() === 'inbox') {
+        <tyro-ui-select class="tl-sort" [items]="sortItems()" [value]="sort()" (valueChange)="onSort($event)"></tyro-ui-select>
+      }
+      @if (view() === 'done' && tasks().length) {
+        <tyro-ui-button size="sm" variant="ghost" icon="ri-delete-bin-2-line" (clicked)="clearCompleted()">{{ t('Delete all', 'Tout supprimer') }}</tyro-ui-button>
+      }
+    </div>
+  </header>
+
+  @if (view() !== 'done') {
+    <label class="tk-add">
+      <i class="ri-add-circle-line"></i>
+      <input #quick class="tk-bare" type="text" [maxLength]="LIMITS.TITLE_MAX" (keydown.enter)="add(quick)"
+             [placeholder]="view() === 'today' ? t('Add a task for today', 'Ajouter une tâche pour aujourd\'hui')
+               : view() === 'upcoming' ? t('Add a task for tomorrow', 'Ajouter une tâche pour demain')
+               : t('Add a task', 'Ajouter une tâche')">
+      <kbd class="tl-kbd">↵</kbd>
+    </label>
+  }
+
+  @if (error(); as e) {
+    <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert>
+  } @else if (loading()) {
+    <tyro-ui-skeleton height="58px" borderRadius="12px" [count]="4"></tyro-ui-skeleton>
+  } @else if (tasks().length === 0) {
+    <div class="tl-empty">
+      @switch (view()) {
+        @case ('inbox')    { <i class="ri-cup-line"></i><strong>{{ t('All clear', 'Tout est fait') }}</strong><span>{{ t('Enjoy your day, or add a new task above.', 'Profitez de votre journée, ou ajoutez une tâche ci-dessus.') }}</span> }
+        @case ('today')    { <i class="ri-sun-line"></i><strong>{{ t('Nothing due today', 'Rien de prévu aujourd\'hui') }}</strong><span>{{ t('Tasks due today show up here.', 'Les tâches à faire aujourd\'hui s\'affichent ici.') }}</span> }
+        @case ('upcoming') { <i class="ri-calendar-2-line"></i><strong>{{ t('Nothing planned this week', 'Rien de prévu cette semaine') }}</strong><span>{{ t('Tasks due in the next 7 days show up here.', 'Les tâches des 7 prochains jours s\'affichent ici.') }}</span> }
+        @case ('overdue')  { <i class="ri-thumb-up-line"></i><strong>{{ t('Nothing overdue', 'Aucun retard') }}</strong><span>{{ t('Well done, you are up to date.', 'Bravo, vous êtes à jour.') }}</span> }
+        @case ('done')     { <i class="ri-checkbox-circle-line"></i><strong>{{ t('No completed tasks', 'Aucune tâche terminée') }}</strong><span>{{ t('Completed inbox tasks show up here.', 'Les tâches terminées de la boîte de réception s\'affichent ici.') }}</span> }
+        @case ('label')    { <i class="ri-price-tag-3-line"></i><strong>{{ t('No open task with this label', 'Aucune tâche ouverte avec cette étiquette') }}</strong> }
+      }
+      @if (search().trim()) { <span>{{ t('Try another search.', 'Essayez une autre recherche.') }}</span> }
+    </div>
+  } @else {
+    @for (g of groups(); track g.key) {
+      @if (g.title) { <h3 class="tl-group">{{ g.title }}</h3> }
+      <ul class="tl-list" (drop)="onDrop($event)" (dragover)="$event.preventDefault()">
+        @for (t of g.tasks; track t.id; let i = $index) {
+          <li [class.is-dragging]="dragId() === t.id" [class.drop-before]="dropAt() === i && dragId() !== null"
+              [class.drop-after]="dropAt() === i + 1 && $last && dragId() !== null"
+              [attr.draggable]="canReorder()" (dragstart)="onDragStart($event, t)" (dragover)="onDragOver($event, i)" (dragend)="onDragEnd()">
+            <app-task-row [task]="t" [showProject]="view() !== 'inbox' && view() !== 'done'"
+                          (opened)="opened.set(t)" (toggled)="toggle(t)" (subToggled)="toggleSub(t, $event)"></app-task-row>
+          </li>
+        }
+      </ul>
+    }
+    @if (canReorder() && tasks().length > 1) {
+      <p class="tl-hint"><i class="ri-drag-move-2-line"></i> {{ t('Drag tasks to reorder them.', 'Glissez les tâches pour les réordonner.') }}</p>
+    }
+  }
+</div>
+
+@if (opened(); as t) {
+  <app-task-detail appPortal [initial]="t" (changed)="onChanged($event)" (deleted)="onDeleted($event)" (closed)="onClosed()"></app-task-detail>
+}

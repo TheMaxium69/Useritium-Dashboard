@@ -1,0 +1,151 @@
+<div class="ne" [class]="'ne nt-c-' + color()" [class.is-readonly]="readonly()">
+
+  <!-- ── Titre + épingle ─────────────────────────────────── -->
+  <div class="ne-head">
+    <input class="ne-title" type="text" [value]="title()" [maxLength]="LIMITS.TITLE_MAX" [readOnly]="readonly()"
+           [placeholder]="lang() === 'en' ? 'Title' : 'Titre'" (input)="onTitle($event)">
+    @if (!readonly()) {
+      <button type="button" class="nt-icon-btn" [class.is-on]="pinned()" (click)="togglePin()"
+              [attr.title]="pinned() ? (lang() === 'en' ? 'Unpin' : 'Désépingler') : (lang() === 'en' ? 'Pin' : 'Épingler')">
+        <i [class]="pinned() ? 'ri-pushpin-fill' : 'ri-pushpin-line'"></i>
+      </button>
+    }
+  </div>
+
+  <!-- ── Contenu ─────────────────────────────────────────── -->
+  @if (type() === 'text') {
+    <textarea class="ne-content" rows="1" [value]="content()" [maxLength]="LIMITS.CONTENT_MAX" [readOnly]="readonly()"
+              [placeholder]="lang() === 'en' ? 'Take a note…' : 'Créer une note…'" (input)="onContent($event)"></textarea>
+  } @else {
+    <ul class="ne-items">
+      @for (e of unchecked(); track e.index) {
+        <li class="ne-item">
+          <tyro-ui-checkbox [value]="false" [disabled]="readonly()" (valueChange)="toggleItem(e.index, $event)"></tyro-ui-checkbox>
+          <input type="text" [attr.data-item]="e.index" [value]="e.item.text" [maxLength]="LIMITS.ITEM_TEXT_MAX" [readOnly]="readonly()"
+                 (input)="setItemText(e.index, $event)" (keydown)="onItemKey(e.index, $event)">
+          @if (!readonly()) {
+            <button type="button" class="nt-icon-btn ne-item-del" (click)="removeItem(e.index)"
+                    [attr.title]="lang() === 'en' ? 'Delete' : 'Supprimer'"><i class="ri-close-line"></i></button>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (!readonly() && items().length < LIMITS.ITEMS_MAX) {
+      <label class="ne-add">
+        <i class="ri-add-line"></i>
+        <input type="text" [placeholder]="lang() === 'en' ? 'List item' : 'Élément de liste'" (input)="onAddItem($event)">
+      </label>
+    }
+
+    @if (checked().length) {
+      <button type="button" class="ne-checked-toggle" (click)="showChecked.set(!showChecked())">
+        <i [class]="showChecked() ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'"></i>
+        {{ checked().length }} {{ lang() === 'en' ? (checked().length > 1 ? 'checked items' : 'checked item') : (checked().length > 1 ? 'éléments cochés' : 'élément coché') }}
+      </button>
+      @if (showChecked()) {
+        <ul class="ne-items">
+          @for (e of checked(); track e.index) {
+            <li class="ne-item is-checked">
+              <tyro-ui-checkbox [value]="true" [disabled]="readonly()" (valueChange)="toggleItem(e.index, $event)"></tyro-ui-checkbox>
+              <input type="text" [attr.data-item]="e.index" [value]="e.item.text" [maxLength]="LIMITS.ITEM_TEXT_MAX" [readOnly]="readonly()"
+                     (input)="setItemText(e.index, $event)" (keydown)="onItemKey(e.index, $event)">
+              @if (!readonly()) {
+                <button type="button" class="nt-icon-btn ne-item-del" (click)="removeItem(e.index)"
+                        [attr.title]="lang() === 'en' ? 'Delete' : 'Supprimer'"><i class="ri-close-line"></i></button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+
+  <!-- ── Étiquettes + date ───────────────────────────────── -->
+  @if (noteLabels().length) {
+    <div class="ne-labels">
+      @for (l of noteLabels(); track l.id) {
+        <span class="nt-label">
+          {{ l.name }}
+          @if (!readonly()) {
+            <button type="button" class="ne-label-del" (click)="toggleLabel(l.id)" [attr.aria-label]="lang() === 'en' ? 'Remove label' : 'Retirer l\'étiquette'">
+              <i class="ri-close-line"></i>
+            </button>
+          }
+        </span>
+      }
+    </div>
+  }
+
+  @if (mode === 'edit' && draft.updatedAt) {
+    <span class="ne-date">{{ lang() === 'en' ? 'Edited' : 'Modifiée le' }} {{ formatDate(draft.updatedAt) }}</span>
+  }
+
+  <!-- ── Barre d'outils ──────────────────────────────────── -->
+  <div class="ne-toolbar">
+    <div class="ne-tools">
+      @if (readonly()) {
+        <button type="button" class="nt-icon-btn" (click)="action.emit('forever')"
+                [attr.title]="lang() === 'en' ? 'Delete forever' : 'Supprimer définitivement'"><i class="ri-delete-bin-2-line"></i></button>
+        <button type="button" class="nt-icon-btn" (click)="action.emit('restore')"
+                [attr.title]="lang() === 'en' ? 'Restore' : 'Restaurer'"><i class="ri-arrow-go-back-line"></i></button>
+      } @else {
+        <span class="ne-menu">
+          <button type="button" class="nt-icon-btn ne-menu-btn" [class.is-on]="menu() === 'color'" (click)="toggleMenu('color')"
+                  [attr.title]="lang() === 'en' ? 'Background colour' : 'Couleur de fond'"><i class="ri-palette-line"></i></button>
+          @if (menu() === 'color') {
+            <div class="nt-popover ne-popover"><app-color-palette [value]="color()" (picked)="setColor($event)"></app-color-palette></div>
+          }
+        </span>
+
+        <span class="ne-menu">
+          <button type="button" class="nt-icon-btn ne-menu-btn" [class.is-on]="menu() === 'labels'" (click)="toggleMenu('labels')"
+                  [attr.title]="lang() === 'en' ? 'Labels' : 'Étiquettes'"><i class="ri-price-tag-3-line"></i></button>
+          @if (menu() === 'labels') {
+            <div class="nt-popover ne-popover ne-labels-menu">
+              <strong>{{ lang() === 'en' ? 'Label note' : 'Étiqueter la note' }}</strong>
+              <label class="ne-label-search">
+                <input type="text" [value]="labelSearch()" [maxLength]="LIMITS.LABEL_NAME_MAX"
+                       [placeholder]="lang() === 'en' ? 'Enter label name' : 'Nom de l\'étiquette'"
+                       (input)="labelSearch.set($any($event.target).value)" (keydown.enter)="createLabel()">
+                <i class="ri-search-line"></i>
+              </label>
+              <div class="ne-label-list">
+                @for (l of filteredLabels(); track l.id) {
+                  <tyro-ui-checkbox [value]="labelIds().includes(l.id)" [label]="l.name"
+                                    [disabled]="!labelIds().includes(l.id) && labelIds().length >= LIMITS.LABELS_PER_NOTE"
+                                    (valueChange)="toggleLabel(l.id)"></tyro-ui-checkbox>
+                }
+              </div>
+              @if (canCreateLabel()) {
+                <button type="button" class="ne-label-create" (click)="createLabel()">
+                  <i class="ri-add-line"></i> {{ lang() === 'en' ? 'Create' : 'Créer' }} « {{ labelSearch().trim() }} »
+                </button>
+              }
+              @if (labelError(); as err) { <small class="ne-error">{{ err }}</small> }
+            </div>
+          }
+        </span>
+
+        @if (mode === 'new') {
+          <button type="button" class="nt-icon-btn" (click)="switchType()"
+                  [attr.title]="type() === 'text' ? (lang() === 'en' ? 'Show checkboxes' : 'Afficher les cases à cocher') : (lang() === 'en' ? 'Hide checkboxes' : 'Masquer les cases à cocher')">
+            <i [class]="type() === 'text' ? 'ri-checkbox-line' : 'ri-text'"></i>
+          </button>
+        }
+
+        <button type="button" class="nt-icon-btn" (click)="archiveToggle()"
+                [attr.title]="archived() ? (lang() === 'en' ? 'Unarchive' : 'Désarchiver') : (lang() === 'en' ? 'Archive' : 'Archiver')">
+          <i [class]="archived() ? 'ri-inbox-unarchive-line' : 'ri-archive-line'"></i>
+        </button>
+
+        @if (mode === 'edit') {
+          <button type="button" class="nt-icon-btn" (click)="action.emit('trash')"
+                  [attr.title]="lang() === 'en' ? 'Delete' : 'Supprimer'"><i class="ri-delete-bin-line"></i></button>
+        }
+      }
+    </div>
+
+    <button type="button" class="ne-close" (click)="close()">{{ lang() === 'en' ? 'Close' : 'Fermer' }}</button>
+  </div>
+</div>

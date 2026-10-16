@@ -1,0 +1,84 @@
+<tyro-ui-page-header [label]="lang() === 'en' ? 'Customer area' : 'Espace client'" [title]="lang() === 'en' ? 'Websites' : 'Sites web'">
+  {{ lang() === 'en'
+    ? 'Your websites, their domain name and SSL certificate deadlines.'
+    : 'Vos sites web, les échéances de leur nom de domaine et de leur certificat SSL.' }}
+</tyro-ui-page-header>
+
+<div class="cl-page">
+
+  <div class="cl-toolbar">
+    <tyro-ui-select class="cl-filter" [items]="statusItems()" [value]="status()" [disabled]="loading()" (valueChange)="onStatus($event)"></tyro-ui-select>
+  </div>
+
+  @if (error(); as e) {
+    <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert>
+  } @else if (loading()) {
+    <div class="cl-grid">
+      @for (i of [1, 2, 3]; track i) { <tyro-ui-skeleton height="230px" borderRadius="16px"></tyro-ui-skeleton> }
+    </div>
+  } @else if (sites().length === 0) {
+    <div class="cl-empty">
+      <i class="ri-global-line"></i>
+      <strong>{{ lang() === 'en' ? 'No websites' : 'Aucun site web' }}</strong>
+      <span>
+        @if (status()) {
+          {{ lang() === 'en' ? 'No website matches this status.' : 'Aucun site web ne correspond à ce statut.' }}
+        } @else {
+          {{ lang() === 'en' ? 'The websites Tyrolium manages for you will appear here.' : 'Les sites web gérés par Tyrolium pour vous apparaîtront ici.' }}
+        }
+      </span>
+    </div>
+  } @else {
+    <div class="cl-grid">
+      @for (s of sites(); track s.id) {
+        @let st = statusOf(s.status);
+        <tyro-ui-bento-card icon="ri-global-line" [label]="s.name" [title]="s.domainName">
+          <div class="cl-card">
+            <div class="cl-row">
+              <tyro-ui-chip size="sm" [variant]="st.variant" [icon]="st.icon">{{ st.label }}</tyro-ui-chip>
+              @if (s.status !== 'archived') {
+                <a class="ws-visit" [href]="'https://' + s.domainName" target="_blank" rel="noopener">
+                  {{ lang() === 'en' ? 'Visit' : 'Visiter' }} <i class="ri-external-link-line"></i>
+                </a>
+              }
+            </div>
+
+            @if (s.description) { <p class="cl-desc">{{ s.description }}</p> }
+
+            <div class="ws-deadlines">
+              @for (d of deadlines(s); track d.key) {
+                <div class="ws-deadline">
+                  <span class="ws-deadline-icon"><i [class]="d.icon"></i></span>
+                  <div class="ws-deadline-body">
+                    <div class="ws-deadline-head">
+                      <span class="ws-deadline-title">{{ d.title }}</span>
+                      @if (expiry(d.days); as x) { <tyro-ui-chip size="sm" [variant]="x.variant" [icon]="x.icon">{{ x.label }}</tyro-ui-chip> }
+                    </div>
+                    <span class="ws-deadline-date">{{ formatDate(d.date, lang()) }}</span>
+                    @if (d.autoRenew || d.meta) {
+                      <span class="ws-deadline-meta">
+                        @if (d.autoRenew) {
+                          <span class="ws-auto"><i class="ri-loop-right-line"></i> {{ lang() === 'en' ? 'Auto-renewal' : 'Renouvellement auto' }}</span>
+                        }
+                        @if (d.meta) { <span>{{ d.meta }}</span> }
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (s.prestation; as p) {
+              <a class="ws-prestation" routerLink="/prestations" [queryParams]="{ id: p.id }">
+                <i class="ri-briefcase-4-line"></i>
+                {{ lang() === 'en' ? 'Related service' : 'Prestation liée' }} : <strong>{{ p.offre }}</strong>
+                <i class="ri-arrow-right-s-line"></i>
+              </a>
+            }
+          </div>
+        </tyro-ui-bento-card>
+      }
+    </div>
+  }
+
+</div>

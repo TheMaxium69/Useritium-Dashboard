@@ -1,0 +1,64 @@
+<tyro-ui-page-header [label]="t('Productivity', 'Productivité')" [title]="t('Tasks', 'Tâches')">
+  {{ t('Your to-do list and your projects in kanban boards. Everything is saved automatically.', 'Votre liste de tâches et vos projets en tableaux kanban. Tout est enregistré automatiquement.') }}
+</tyro-ui-page-header>
+
+<div class="tp">
+
+  <!-- ── Navigation ──────────────────────────────────────── -->
+  <nav class="tp-nav" [attr.aria-label]="t('Task views', 'Vues des tâches')">
+    @for (v of views(); track v.link) {
+      <a class="tp-item" [routerLink]="v.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: v.exact }">
+        <i [class]="v.icon"></i><span>{{ v.label }}</span>
+        @if (v.count) { <small [class.is-alert]="v.alert">{{ v.count }}</small> }
+      </a>
+    }
+
+    <div class="tp-section">
+      <span>{{ t('Projects', 'Projets') }}</span>
+      @if (store.projects().length < LIMITS.PROJECTS_MAX) {
+        <button type="button" class="nt-icon-btn tp-section-btn" (click)="addingProject.set(true)" [attr.title]="t('New project', 'Nouveau projet')"><i class="ri-add-line"></i></button>
+      }
+    </div>
+    @for (p of store.projects(); track p.id) {
+      <a class="tp-item" [routerLink]="['/tasks/project', p.id]" routerLinkActive="is-active">
+        <span [class]="'tk-dot nt-c-' + p.color"></span><span>{{ p.name }}</span>
+        @if (p.openCount) { <small>{{ p.openCount }}</small> }
+      </a>
+    }
+    @if (addingProject()) {
+      <div class="tp-new">
+        <input #pname class="tk-bare" type="text" autofocus [maxLength]="LIMITS.PROJECT_NAME_MAX" [placeholder]="t('Project name', 'Nom du projet')"
+               (keydown.enter)="createProject(pname)" (keydown.escape)="addingProject.set(false)" (blur)="!pname.value.trim() && addingProject.set(false)">
+      </div>
+    } @else if (!store.projects().length) {
+      <button type="button" class="tp-item tp-item--ghost" (click)="addingProject.set(true)"><i class="ri-add-line"></i><span>{{ t('Create a kanban project', 'Créer un projet kanban') }}</span></button>
+    }
+
+    <div class="tp-section">
+      <span>{{ t('Labels', 'Étiquettes') }}</span>
+      <button type="button" class="nt-icon-btn tp-section-btn" (click)="labelsOpen.set(true)" [attr.title]="t('Edit labels', 'Modifier les étiquettes')"><i class="ri-pencil-line"></i></button>
+    </div>
+    @for (l of store.labels(); track l.id) {
+      <a class="tp-item" [routerLink]="['/tasks/label', l.id]" routerLinkActive="is-active">
+        <i [class]="'ri-price-tag-3-fill tp-label-icon nt-c-' + l.color"></i><span>{{ l.name }}</span>
+        @if (l.taskCount) { <small>{{ l.taskCount }}</small> }
+      </a>
+    } @empty {
+      <button type="button" class="tp-item tp-item--ghost" (click)="labelsOpen.set(true)"><i class="ri-add-line"></i><span>{{ t('Create a label', 'Créer une étiquette') }}</span></button>
+    }
+  </nav>
+
+  <!-- ── Contenu ─────────────────────────────────────────── -->
+  <section class="tp-main">
+    @if (projectId(); as id) {
+      <app-task-board [projectId]="id" (left)="onLeftProject()"></app-task-board>
+    } @else {
+      <app-task-list [view]="$any(view())" [labelId]="labelId()"></app-task-list>
+    }
+  </section>
+</div>
+
+<!-- ── Gestion des étiquettes ─────────────────────────────── -->
+@if (labelsOpen()) {
+  <app-task-labels appPortal (closed)="labelsOpen.set(false)" (deletedLabel)="onLabelDeleted($event)"></app-task-labels>
+}

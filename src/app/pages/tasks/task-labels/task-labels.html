@@ -1,0 +1,38 @@
+<div class="tp-overlay" (mousedown)="onBackdrop($event)">
+    <div class="tp-dialog" role="dialog" aria-modal="true">
+      <h3>{{ t('Edit labels', 'Modifier les étiquettes') }}</h3>
+
+      @if (store.labels().length < LIMITS.LABELS_MAX) {
+        <form class="tp-label-row" (submit)="$event.preventDefault(); createLabel(newLabel)">
+          <i class="ri-add-line tp-label-lead"></i>
+          <input #newLabel type="text" [maxLength]="LIMITS.LABEL_NAME_MAX" [placeholder]="t('Create a new label', 'Créer une étiquette')">
+          <button type="submit" class="nt-icon-btn" [attr.title]="t('Create', 'Créer')"><i class="ri-check-line"></i></button>
+        </form>
+      }
+
+      <ul class="tp-label-list">
+        @for (l of store.labels(); track l.id) {
+          <li class="tp-label-row">
+            <span class="tp-dot-wrap">
+              <button type="button" class="tp-dot-btn" (click)="paletteFor.set(paletteFor() === l.id ? null : l.id)" [attr.title]="t('Colour', 'Couleur')">
+                <span [class]="'tk-dot nt-c-' + l.color"></span>
+              </button>
+              @if (paletteFor() === l.id) {
+                <div class="nt-popover tp-palette"><app-color-palette [value]="l.color" (picked)="setLabelColor(l, $event)"></app-color-palette></div>
+              }
+            </span>
+            <input #lname type="text" [value]="l.name" [maxLength]="LIMITS.LABEL_NAME_MAX" (keydown.enter)="lname.blur()" (blur)="renameLabel(l, lname)">
+            <button type="button" class="nt-icon-btn" (click)="deleteLabel(l)" [attr.title]="t('Delete label', 'Supprimer l\'étiquette')"><i class="ri-delete-bin-line"></i></button>
+          </li>
+        } @empty {
+          <li class="tp-hint">{{ t('No labels yet.', 'Aucune étiquette pour l\'instant.') }}</li>
+        }
+      </ul>
+
+      @if (labelError(); as e) { <tyro-ui-alert type="danger" [closable]="false" [message]="e"></tyro-ui-alert> }
+
+      <div class="tp-dialog-foot">
+        <tyro-ui-button size="sm" variant="lite" (clicked)="closed.emit()">{{ t('Done', 'Terminé') }}</tyro-ui-button>
+      </div>
+    </div>
+  </div>

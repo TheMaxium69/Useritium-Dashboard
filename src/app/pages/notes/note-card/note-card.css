@@ -1,0 +1,134 @@
+:host { display: block; }
+
+.nc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem 0.9rem 0.4rem;
+  border-radius: 14px;
+  color: var(--dash-text);
+  background: var(--nt-bg);
+  border: 1px solid var(--nt-border, transparent);
+  cursor: pointer;
+  outline: none;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.nc:hover,
+.nc:focus-visible,
+.nc.is-open {
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+}
+
+.nc:focus-visible { outline: 2px solid var(--dash-accent); outline-offset: 2px; }
+
+.nc-pin {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  opacity: 0;
+}
+
+.nc-pin.is-on { opacity: 1; }
+
+.nc-title {
+  margin: 0;
+  padding-right: 1.8rem;
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.nc-content {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 12;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nc-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nc-items li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nc-check {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--dash-text-2);
+  background: transparent;
+  cursor: pointer;
+}
+
+.nc-check:hover:not(:disabled) { color: var(--dash-text); }
+.nc-check:disabled { cursor: default; }
+
+.nc-more,
+.nc-empty,
+.nc-purge {
+  font-size: 0.75rem;
+  color: var(--dash-text-2);
+}
+
+.nc-empty { margin: 0; font-style: italic; }
+
+.nc-purge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nc-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.nc-toolbar {
+  display: flex;
+  gap: 0.1rem;
+  margin-left: -0.4rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.nc:hover .nc-toolbar,
+.nc:hover .nc-pin,
+.nc:focus-within .nc-toolbar,
+.nc:focus-within .nc-pin,
+.nc.is-open .nc-toolbar { opacity: 1; }
+
+/* Écrans tactiles : pas de survol, outils toujours visibles. */
+@media (hover: none) {
+  .nc-toolbar, .nc-pin { opacity: 1; }
+}
+
+.nc-menu { position: relative; }
+
+.nc-popover {
+  bottom: calc(100% + 6px);
+  left: 0;
+}

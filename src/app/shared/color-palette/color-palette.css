@@ -1,0 +1,38 @@
+.np-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 30px);
+  gap: 0.4rem;
+}
+
+.np-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--nt-bg);
+  color: var(--dash-text-2);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35);
+  transition: transform 0.12s;
+}
+
+.np-dot:hover { transform: scale(1.1); }
+.np-dot.is-selected { border-color: #a142f4; }
+
+.np-check {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  color: #fff;
+  background: #a142f4;
+}

@@ -1,0 +1,73 @@
+/* Palette Keep : fond de note selon sa couleur (clair puis sombre). */
+.nt-c-default  { --nt-bg: var(--dash-card-bg); --nt-border: var(--dash-border); }
+.nt-c-red      { --nt-bg: #faafa8; }
+.nt-c-orange   { --nt-bg: #f39f76; }
+.nt-c-yellow   { --nt-bg: #fff8b8; }
+.nt-c-green    { --nt-bg: #e2f6d3; }
+.nt-c-teal     { --nt-bg: #b4ddd3; }
+.nt-c-blue     { --nt-bg: #d4e4ed; }
+.nt-c-darkblue { --nt-bg: #aeccdc; }
+.nt-c-purple   { --nt-bg: #d3bfdb; }
+.nt-c-pink     { --nt-bg: #f6e2dd; }
+.nt-c-brown    { --nt-bg: #e9e3d4; }
+.nt-c-gray     { --nt-bg: #efeff1; }
+
+:host-context([data-theme="dark"]) .nt-c-red      { --nt-bg: #77172e; }
+:host-context([data-theme="dark"]) .nt-c-orange   { --nt-bg: #692b17; }
+:host-context([data-theme="dark"]) .nt-c-yellow   { --nt-bg: #7c4a03; }
+:host-context([data-theme="dark"]) .nt-c-green    { --nt-bg: #264d3b; }
+:host-context([data-theme="dark"]) .nt-c-teal     { --nt-bg: #0c625d; }
+:host-context([data-theme="dark"]) .nt-c-blue     { --nt-bg: #256377; }
+:host-context([data-theme="dark"]) .nt-c-darkblue { --nt-bg: #284255; }
+:host-context([data-theme="dark"]) .nt-c-purple   { --nt-bg: #472e5b; }
+:host-context([data-theme="dark"]) .nt-c-pink     { --nt-bg: #6c394f; }
+:host-context([data-theme="dark"]) .nt-c-brown    { --nt-bg: #4b443a; }
+:host-context([data-theme="dark"]) .nt-c-gray     { --nt-bg: #232427; }
+
+/* Bouton icône rond des barres d'outils de note. */
+.nt-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  color: var(--dash-text-2);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nt-icon-btn:hover { background: rgba(127, 127, 127, 0.18); color: var(--dash-text); }
+.nt-icon-btn:disabled { opacity: 0.4; cursor: default; }
+.nt-icon-btn.is-on { color: var(--dash-text); }
+
+/* Étiquette de note. */
+.nt-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--dash-text);
+  background: rgba(127, 127, 127, 0.16);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Menus déroulants (couleurs, étiquettes). */
+.nt-popover {
+  position: absolute;
+  z-index: 30;
+  padding: 0.6rem;
+  border-radius: 14px;
+  background: var(--dash-card-bg);
+  border: 1px solid var(--dash-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
