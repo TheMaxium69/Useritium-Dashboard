@@ -1,9 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TyroUiAuthCard, TyroUiLangService, TyroUiThemeService } from 'tyrolium-ui';
+import { TyroUiAuthCard, TyroUiLangService, TyroUiThemeService, TyroUiUserCurrentService } from 'tyrolium-ui';
 import { apiErrorMessage } from '../../../config/api';
 import { AccountService } from '../../../services/account.service';
-import { DashAuthService } from '../../../services/dash-auth.service';
 
 /** Lien reçu par email : /verify-email?token=… (token à usage unique). */
 @Component({
@@ -14,7 +13,7 @@ import { DashAuthService } from '../../../services/dash-auth.service';
 })
 export class VerifyEmail implements OnInit {
   readonly lang = inject(TyroUiLangService).lang;
-  readonly auth = inject(DashAuthService);
+  readonly auth = inject(TyroUiUserCurrentService);
   private readonly account = inject(AccountService);
   private readonly theme   = inject(TyroUiThemeService);
 

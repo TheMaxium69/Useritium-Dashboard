@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ITyroUiLoginCredentials, TyroUiLogin, TyroUiThemeService } from 'tyrolium-ui';
-import { DashAuthService } from '../../../services/dash-auth.service';
+import { ITyroUiLoginCredentials, TyroUiLogin, TyroUiThemeService, TyroUiUserCurrentService } from 'tyrolium-ui';
 
 @Component({
   selector: 'app-login',
@@ -9,7 +8,7 @@ import { DashAuthService } from '../../../services/dash-auth.service';
   styleUrl: './login.css',
 })
 export class Login {
-  readonly auth = inject(DashAuthService);
+  readonly auth = inject(TyroUiUserCurrentService);
   // Le layout n'est pas affiché ici : on instancie le service pour appliquer le thème mémorisé.
   private readonly theme = inject(TyroUiThemeService);
 

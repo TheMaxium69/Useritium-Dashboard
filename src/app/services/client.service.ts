@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { IApiResponse } from '../config/api';
-import { DashAuthService } from './dash-auth.service';
+import { TyroUiUserCurrentService } from 'tyrolium-ui';
 
 export type PrestationStatus = 'pending' | 'active' | 'suspended' | 'terminated';
 export type ServerStatus     = 'provisioning' | 'active' | 'maintenance' | 'suspended' | 'decommissioned';
@@ -66,7 +66,7 @@ const PAGE_LIMIT = 100;
  */
 @Injectable({ providedIn: 'root' })
 export class ClientService {
-  private readonly auth = inject(DashAuthService);
+  private readonly auth = inject(TyroUiUserCurrentService);
 
   getPrestations(status?: PrestationStatus) {
     return this.getAll<IDashPrestation>('/useritium/dashboard/get-all-my-prestation', status);

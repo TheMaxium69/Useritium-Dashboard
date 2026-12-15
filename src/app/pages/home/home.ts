@@ -1,14 +1,11 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  TyroUiAlert, TyroUiAvatar, TyroUiBentoCard, TyroUiButtonBento, TyroUiChip, TyroUiChipVariant, TyroUiLangService,
-  TyroUiProgressBar, TyroUiSkeleton,
+  TyroUiAlert, TyroUiAvatar, TyroUiBentoCard, TyroUiButtonBento, TyroUiChip, TyroUiChipVariant, TyroUiLangService, TyroUiProgressBar, TyroUiSkeleton, TyroUiUserCurrentService,
 } from 'tyrolium-ui';
-import { apiAsset } from '../../config/api';
 import {
   ClientService, EXPIRY_WARNING_DAYS, formatDate, IDashPrestation, IDashServer, IDashWebSite,
 } from '../../services/client.service';
-import { DashAuthService } from '../../services/dash-auth.service';
 
 /** Point d'attention affiché dans « À surveiller ». */
 interface IHomeAlert {
@@ -35,11 +32,11 @@ const ONGOING_MAX = 4;
 })
 export class Home implements OnInit {
   readonly lang = inject(TyroUiLangService).lang;
-  readonly auth = inject(DashAuthService);
+  readonly auth = inject(TyroUiUserCurrentService);
   private readonly client = inject(ClientService);
 
-  readonly me     = this.auth.me;
-  readonly avatar = computed(() => apiAsset(this.me()?.pp));
+  readonly me     = this.auth.UserCurrent;
+  readonly avatar = computed(() => this.me()?.avatarUrl);
   readonly name   = computed(() => { const m = this.me(); return m ? (m.displayName || m.username) : ''; });
   readonly defaultEmail = computed(() => this.me()?.emails.find(e => e.isDefault) ?? null);
 

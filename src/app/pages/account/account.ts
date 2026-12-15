@@ -1,14 +1,12 @@
 import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
-  TyroUiAlert, TyroUiAvatar, TyroUiBentoCard, TyroUiButton, TyroUiCheckbox, TyroUiChip, TyroUiConfirmService,
-  TyroUiLangService, TyroUiPageHeader, TyroUiSnackbarService, TyroUiTextField,
+  ITyroUiUserCurrentEmail, TyroUiAlert, TyroUiAvatar, TyroUiBentoCard, TyroUiButton, TyroUiCheckbox, TyroUiChip, TyroUiConfirmService, TyroUiLangService, TyroUiPageHeader, TyroUiSnackbarService, TyroUiTextField, TyroUiUserCurrentService,
 } from 'tyrolium-ui';
-import { apiAsset, apiErrorMessage, IApiResponse, IS_DEV } from '../../config/api';
+import { apiErrorMessage, IApiResponse, IS_DEV } from '../../config/api';
 import {
   AccountService, AVATAR_MAX_BYTES, AVATAR_TYPES, DISPLAY_NAME_MAX, MAX_EMAILS, PASSWORD_MIN, USERNAME_MAX, USERNAME_MIN,
 } from '../../services/account.service';
-import { DashAuthService, IDashEmail } from '../../services/dash-auth.service';
 
 @Component({
   selector: 'page-account',
@@ -21,7 +19,7 @@ import { DashAuthService, IDashEmail } from '../../services/dash-auth.service';
 })
 export class Account implements OnInit {
   readonly lang = inject(TyroUiLangService).lang;
-  readonly auth = inject(DashAuthService);
+  readonly auth = inject(TyroUiUserCurrentService);
   private readonly account  = inject(AccountService);
   private readonly router   = inject(Router);
   private readonly snackbar = inject(TyroUiSnackbarService);
@@ -30,8 +28,8 @@ export class Account implements OnInit {
   readonly IS_DEV      = IS_DEV;
   readonly MAX_EMAILS  = MAX_EMAILS;
 
-  readonly me     = this.auth.me;
-  readonly avatar = computed(() => apiAsset(this.me()?.pp));
+  readonly me     = this.auth.UserCurrent;
+  readonly avatar = computed(() => this.me()?.avatarUrl);
   /** Règle d'affichage : nom affiché, sinon pseudo. */
   readonly name   = computed(() => { const m = this.me(); return m ? (m.displayName || m.username) : ''; });
   /** Action en cours (désactive tous les boutons). */
@@ -179,7 +177,7 @@ export class Account implements OnInit {
   /* ─── Emails ─────────────────────────────────────────── */
 
   /** Email par défaut : à remplacer d'abord ; dernier email : impossible à supprimer. */
-  canDeleteEmail(email: IDashEmail): boolean {
+  canDeleteEmail(email: ITyroUiUserCurrentEmail): boolean {
     return !email.isDefault && (this.me()?.emails.length ?? 0) > 1;
   }
 
@@ -209,13 +207,13 @@ export class Account implements OnInit {
     });
   }
 
-  async setDefaultEmail(email: IDashEmail) {
+  async setDefaultEmail(email: ITyroUiUserCurrentEmail) {
     this.emailError.set(null);
     await this.run(() => this.account.setDefaultEmail(email.id), this.emailError,
       this.t('Default e-mail updated.', 'Email par défaut mis à jour.'));
   }
 
-  async deleteEmail(email: IDashEmail) {
+  async deleteEmail(email: ITyroUiUserCurrentEmail) {
     const ok = await this.confirm.confirm({
       title:        this.t('Remove this e-mail?', 'Supprimer cet email ?'),
       message:      email.email,

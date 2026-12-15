@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { IApiResponse } from '../config/api';
-import { DashAuthService } from './dash-auth.service';
+import { TyroUiUserCurrentService } from 'tyrolium-ui';
 
 export type NoteType  = 'text' | 'checklist';
 export type NoteView  = 'active' | 'archived' | 'trash';
@@ -68,7 +68,7 @@ const BASE = '/useritium/note';
 /** Notes façon Google Keep du compte connecté (le serveur filtre sur le token). */
 @Injectable({ providedIn: 'root' })
 export class NoteService {
-  private readonly auth = inject(DashAuthService);
+  private readonly auth = inject(TyroUiUserCurrentService);
 
   /** Toutes les pages d'une vue (le quota est de 1000 notes par compte). */
   async getAll(filters: INoteFilters = {}): Promise<IApiResponse<INote[]>> {

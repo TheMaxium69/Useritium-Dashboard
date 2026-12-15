@@ -1,0 +1,83 @@
+<tyro-ui-page-header
+  [label]="lang() === 'en' ? 'Settings · Security' : 'Paramètres · Sécurité'"
+  [title]="lang() === 'en' ? 'External connections' : 'Connexions externes'">
+  {{ lang() === 'en'
+    ? 'Third-party apps and services connected to your Useritium account via OAuth2 (Odoo, TyroServ, Gamenium, client sites…). You can revoke any access at any time.'
+    : 'Applications et services tiers liés à ton compte Useritium via OAuth2 (Odoo, TyroServ, Gamenium, sites clients…). Tu peux révoquer un accès à tout moment.' }}
+</tyro-ui-page-header>
+
+<div class="cx-page">
+  @if (error(); as msg) {
+    <tyro-ui-alert type="danger" [closable]="false" [message]="msg"></tyro-ui-alert>
+  }
+
+  @if (loading()) {
+    <tyro-ui-bento-card icon="ri-links-line" [label]="lang() === 'en' ? 'Authorized apps' : 'Applications autorisées'">
+      <tyro-ui-skeleton height="56px" [count]="3"></tyro-ui-skeleton>
+    </tyro-ui-bento-card>
+  } @else if (!connections().length) {
+    <tyro-ui-bento-card icon="ri-links-line" [label]="lang() === 'en' ? 'Authorized apps' : 'Applications autorisées'">
+      <p class="cx-empty">
+        {{ lang() === 'en'
+          ? 'No third-party application is connected to your account yet.'
+          : 'Aucune application tierce n\'est encore connectée à ton compte.' }}
+      </p>
+    </tyro-ui-bento-card>
+  } @else {
+    <div class="cx-list">
+      @for (conn of connections(); track conn.id) {
+        <tyro-ui-bento-card
+          icon="ri-apps-2-line"
+          [label]="conn.client?.isFirstParty ? 'Tyrolium' : (lang() === 'en' ? 'Third-party app' : 'Application tierce')"
+          [title]="conn.client?.name ?? 'Application'">
+
+          <div tyro-header-action>
+            <tyro-ui-button
+              type="button"
+              size="sm"
+              variant="ghost"
+              icon="ri-link-unlink"
+              [disabled]="revokingId() === conn.id"
+              (clicked)="revoke(conn)">
+              {{ revokingId() === conn.id
+                ? (lang() === 'en' ? 'Revoking…' : 'Révocation…')
+                : (lang() === 'en' ? 'Revoke' : 'Révoquer') }}
+            </tyro-ui-button>
+          </div>
+
+          <div class="cx-body">
+            @if (conn.client?.description) {
+              <p class="cx-desc">{{ conn.client?.description }}</p>
+            }
+
+            @if (conn.client?.websiteUrl; as url) {
+              <p class="cx-link">
+                <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+              </p>
+            }
+
+            <div class="cx-scopes">
+              <span class="cx-scopes-label">{{ lang() === 'en' ? 'Granted permissions:' : 'Accès autorisés :' }}</span>
+              <div class="cx-chips">
+                @for (scope of conn.scopes; track scope.name) {
+                  <tyro-ui-chip size="sm" variant="accent" [title]="scope.label">{{ scope.name }}</tyro-ui-chip>
+                }
+              </div>
+              <ul class="cx-scope-details">
+                @for (scope of conn.scopes; track scope.name) {
+                  <li>{{ scope.label }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="cx-meta">
+              <span>{{ lang() === 'en' ? 'Authorized on' : 'Autorisée le' }} {{ formatDate(conn.authorizedAt, lang()) }}</span>
+              <span>·</span>
+              <span>{{ lang() === 'en' ? 'Last used' : 'Dernière utilisation' }} {{ formatDate(conn.lastUsedAt, lang()) }}</span>
+            </div>
+          </div>
+        </tyro-ui-bento-card>
+      }
+    </div>
+  }
+</div>

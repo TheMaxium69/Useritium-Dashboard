@@ -1,10 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TyroUiAuthCard, TyroUiLangService, TyroUiThemeService } from 'tyrolium-ui';
+import { TyroUiAuthCard, TyroUiLangService, TyroUiThemeService, TyroUiUserCurrentService } from 'tyrolium-ui';
 import { apiErrorMessage } from '../../../config/api';
 import { AccountService, PASSWORD_MIN } from '../../../services/account.service';
-import { DashAuthService } from '../../../services/dash-auth.service';
 
 @Component({
   selector: 'app-reset-password',
@@ -15,7 +14,7 @@ import { DashAuthService } from '../../../services/dash-auth.service';
 export class ResetPassword {
   readonly lang = inject(TyroUiLangService).lang;
   private readonly account = inject(AccountService);
-  private readonly auth    = inject(DashAuthService);
+  private readonly auth    = inject(TyroUiUserCurrentService);
   private readonly theme   = inject(TyroUiThemeService);
 
   readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token') ?? '';

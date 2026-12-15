@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { IApiResponse } from '../config/api';
-import { DashAuthService } from './dash-auth.service';
+import { TyroUiUserCurrentService } from 'tyrolium-ui';
 import { NoteColor } from './note.service';
 
 /** Même palette que les notes. */
@@ -130,7 +130,7 @@ const PROJECT = '/useritium/task-project';
 /** Tâches, étiquettes et projets kanban du compte connecté (le serveur filtre sur le token). */
 @Injectable({ providedIn: 'root' })
 export class TaskService {
-  private readonly auth = inject(DashAuthService);
+  private readonly auth = inject(TyroUiUserCurrentService);
 
   private json(method: string, body?: unknown): RequestInit {
     return body === undefined ? { method } : { method, body: JSON.stringify(body) };

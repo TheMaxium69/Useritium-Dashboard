@@ -1,0 +1,87 @@
+<tyro-ui-page-header
+  label="Useritium · OAuth2"
+  [title]="lang() === 'en' ? 'Authorize application' : 'Autoriser une application'">
+  {{ lang() === 'en'
+    ? 'An external service is requesting access to your Useritium account.'
+    : 'Un service externe demande l\'accès à ton compte Useritium.' }}
+</tyro-ui-page-header>
+
+<div class="oa-consent-page">
+  @if (error(); as msg) {
+    <div role="alert" aria-live="polite">
+      <tyro-ui-alert type="danger" [closable]="false" [message]="msg"></tyro-ui-alert>
+    </div>
+  }
+
+  @if (loading()) {
+    <tyro-ui-bento-card icon="ri-shield-check-line" [label]="lang() === 'en' ? 'Loading' : 'Chargement'">
+      <tyro-ui-skeleton height="48px" [count]="3"></tyro-ui-skeleton>
+    </tyro-ui-bento-card>
+  } @else if (info(); as data) {
+    <tyro-ui-bento-card
+      icon="ri-shield-check-line"
+      [label]="data.client.isFirstParty ? 'Tyrolium' : (lang() === 'en' ? 'Third-party application' : 'Application tierce')"
+      [title]="data.client.name">
+
+      <div class="oa-consent-body">
+        @if (data.client.description) {
+          <p class="oa-consent-desc">{{ data.client.description }}</p>
+        }
+
+        @if (data.client.websiteUrl; as url) {
+          <p class="oa-consent-site">
+            <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+          </p>
+        }
+
+        @if (auth.UserCurrent(); as me) {
+          <p class="oa-consent-user">
+            {{ lang() === 'en' ? 'Signed in as' : 'Connecté en tant que' }}
+            <strong>{{ me.displayName || me.username }}</strong>
+            (<code>{{ me.username }}</code>)
+          </p>
+        }
+
+        @if (data.alreadyAuthorized) {
+          <tyro-ui-alert
+            type="info"
+            [closable]="false"
+            [message]="lang() === 'en'
+              ? 'You have already authorized this application previously.'
+              : 'Tu as déjà autorisé cette application auparavant.'">
+          </tyro-ui-alert>
+        }
+
+        <div class="oa-consent-scopes">
+          <p class="oa-consent-scopes-title">
+            {{ lang() === 'en' ? 'This application will be able to:' : 'Cette application pourra :' }}
+          </p>
+          <ul class="oa-consent-scope-list">
+            @for (scope of data.scopes; track scope.name) {
+              <li>
+                <tyro-ui-chip size="sm" variant="accent">{{ scope.name }}</tyro-ui-chip>
+                <span>{{ scope.label }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <p class="oa-consent-redirect">
+          {{ lang() === 'en' ? 'You will be redirected to:' : 'Tu seras redirigé vers :' }}
+          <code>{{ data.redirectUri }}</code>
+        </p>
+
+        <div class="oa-consent-actions">
+          <tyro-ui-button type="button" variant="ghost" icon="ri-close-line" [disabled]="submitting()" (clicked)="deny()">
+            {{ lang() === 'en' ? 'Deny' : 'Refuser' }}
+          </tyro-ui-button>
+          <tyro-ui-button type="button" variant="gradient" icon="ri-check-line" [disabled]="submitting()" (clicked)="approve()">
+            {{ submitting()
+              ? (lang() === 'en' ? 'Authorizing…' : 'Autorisation…')
+              : (lang() === 'en' ? 'Authorize' : 'Autoriser') }}
+          </tyro-ui-button>
+        </div>
+      </div>
+    </tyro-ui-bento-card>
+  }
+</div>

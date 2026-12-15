@@ -10,17 +10,20 @@ import { Notes }          from './pages/notes/notes';
 import { Tasks }          from './pages/tasks/tasks';
 import { Cloud }          from './pages/cloud/cloud';
 import { Billing }        from './pages/billing/billing';
+import { Connections }    from './pages/connections/connections';
+import { OAuthAuthorize } from './pages/oauth-authorize/oauth-authorize';
 import { Register }       from './pages/auth/register/register';
 import { ForgotPassword } from './pages/auth/forgot-password/forgot-password';
 import { ResetPassword }  from './pages/auth/reset-password/reset-password';
 import { VerifyEmail }    from './pages/auth/verify-email/verify-email';
 
-/** Pages accessibles sans session, affichées hors du layout (voir app.html). */
-export const PUBLIC_PATHS = ['/register', '/forgot-password', '/reset-password', '/verify-email'];
+export { PUBLIC_PATHS } from './config/public-paths';
 
 export const routes: Routes = [
   { path: '',                     component: Home, pathMatch: 'full' },
   { path: 'account',              component: Account },
+  { path: 'connections',          component: Connections },
+  { path: 'oauth/authorize',      component: OAuthAuthorize },
   { path: 'billing',              component: Billing },
   { path: 'cloud',                component: Cloud },
   { path: 'prestations',          component: Prestations },

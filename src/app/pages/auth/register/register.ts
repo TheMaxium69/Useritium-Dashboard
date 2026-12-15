@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TyroUiAuthCard, TyroUiLangService, TyroUiThemeService } from 'tyrolium-ui';
-import { apiErrorMessage, IS_DEV } from '../../../config/api';
+import { apiErrorMessage, apiFieldErrors, IS_DEV } from '../../../config/api';
 import { AccountService, PASSWORD_MIN, USERNAME_MAX, USERNAME_MIN } from '../../../services/account.service';
 
 type Field = 'username' | 'email' | 'password' | 'confirm';
@@ -47,7 +47,7 @@ export class Register {
 
     if (!res.success) {
       const byField: Partial<Record<Field, string>> = {};
-      for (const err of res.errors ?? []) {
+      for (const err of apiFieldErrors(res)) {
         if (err.field === 'username' || err.field === 'email' || err.field === 'password') byField[err.field] = err.message;
       }
       this.fieldErrors.set(byField);

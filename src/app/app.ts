@@ -3,11 +3,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import {
-  ITyroUiDashNavItem, TyroUiConfirmModal, TyroUiDashboardLayout, TyroUiLangService, TyroUiSkeleton, TyroUiSnackbar,
+  ITyroUiDashNavItem, TyroUiConfirmModal, TyroUiDashboardLayout, TyroUiLangService, TyroUiSkeleton, TyroUiSnackbar, TyroUiUserCurrentService,
 } from 'tyrolium-ui';
 import { PUBLIC_PATHS } from './app.routes';
 import { Login } from './pages/auth/login/login';
-import { DashAuthService } from './services/dash-auth.service';
 
 @Component({
   selector: 'app-root',
@@ -17,7 +16,12 @@ import { DashAuthService } from './services/dash-auth.service';
   encapsulation: ViewEncapsulation.None,
 })
 export class App {
-  readonly auth = inject(DashAuthService);
+  readonly auth = inject(TyroUiUserCurrentService);
+
+  constructor() {
+    // Anciens jetons du Dashboard (avant le SSO de tyrolium-ui, clé tyro-sso-refresh) : effacés.
+    for (const key of ['useritium-dashboard-refresh', 'useritium-dashboard-token']) localStorage.removeItem(key);
+  }
   private readonly lang   = inject(TyroUiLangService).lang;
   private readonly router = inject(Router);
 
@@ -61,8 +65,9 @@ export class App {
       {
         label: en ? 'Settings' : 'Paramètres', icon: 'ri-settings-3-line', category: true, open: true,
         children: [
-          { label: en ? 'My account' : 'Mon compte', icon: 'ri-user-settings-line', link: '/account' },
-          { label: en ? 'Billing' : 'Facturation',   icon: 'ri-bank-card-line',     link: '/billing' },
+          { label: en ? 'My account' : 'Mon compte',             icon: 'ri-user-settings-line', link: '/account' },
+          { label: en ? 'External connections' : 'Connexions externes', icon: 'ri-links-line', link: '/connections' },
+          { label: en ? 'Billing' : 'Facturation',               icon: 'ri-bank-card-line',     link: '/billing' },
         ],
       },
     ];

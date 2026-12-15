@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { IApiResponse } from '../config/api';
-import { DashAuthService, IDashEmail } from './dash-auth.service';
+import { ITyroUiUserCurrentEmail, TyroUiUserCurrentService } from 'tyrolium-ui';
 
 /** Réponse des routes de modification du profil. */
 export interface IDashProfile {
@@ -26,7 +26,7 @@ export const DISPLAY_NAME_MAX = 100;
 /** Routes Useritium v3 du compte (/useritium/account/*). */
 @Injectable({ providedIn: 'root' })
 export class AccountService {
-  private readonly auth = inject(DashAuthService);
+  private readonly auth = inject(TyroUiUserCurrentService);
 
   /* ─── Public ─────────────────────────────────────────── */
 
@@ -113,8 +113,8 @@ export class AccountService {
 
   /* ─── Emails (connecté) ──────────────────────────────── */
 
-  async addEmail(email: string): Promise<IApiResponse<IDashEmail & IDevVerificationToken>> {
-    const res = await this.auth.request<IDashEmail & IDevVerificationToken>('/useritium/account/post-add-email', {
+  async addEmail(email: string): Promise<IApiResponse<ITyroUiUserCurrentEmail & IDevVerificationToken>> {
+    const res = await this.auth.request<ITyroUiUserCurrentEmail & IDevVerificationToken>('/useritium/account/post-add-email', {
       method: 'POST',
       body:   JSON.stringify({ email }),
     });
